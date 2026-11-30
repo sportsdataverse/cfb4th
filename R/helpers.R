@@ -26,8 +26,9 @@ prepare_df <- function(df) {
       #half_seconds_remaining = if_else(qtr == 2 | qtr == 4, quarter_seconds_remaining, quarter_seconds_remaining + 900),
       #game_seconds_remaining = if_else(qtr <= 2, half_seconds_remaining + 1800, half_seconds_remaining),
       # Sign convention -- do not "fix" without retraining the conversion model.
-      # `spread` is the CFBD home line, negative = home favoured, so
-      # `pos_team_spread` is negative when the offense is favoured and
+      # `spread` is the CFBD home line, negative = home favoured (callers
+      # must pass that sign; sdv-py's `homeTeamSpread` is the opposite), so
+      # here `pos_team_spread` is negative when the offense is favoured and
       # `home_total` below is really the AWAY team's implied points
       # (`pos_team_total` = the defense's). fd_model was trained on exactly
       # this construction (data-raw/_go_for_it_cfb_mod.R, home_total /
