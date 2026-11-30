@@ -187,7 +187,7 @@ stars](https://img.shields.io/github/stars/sportsdataverse/cfb4th.svg?color=eee&
 
 ## **Cheat sheet**
 
-A printable one-page reference for **`cfb4th`**, shared with **`sdvplotR`** and **`cfbseedR`**.
+A printable two-page reference for **`cfb4th`**, shared with **`sdvplotR`** and **`cfbseedR`**.
 
 📄 **[Download the sdvplotR / cfb4th / cfbseedR cheat sheet (PDF)](https://sportsdataverse.org/cheatsheets/sdvplotR-cfb4th-cfbseedR.pdf)**
 

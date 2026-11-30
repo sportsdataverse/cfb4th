@@ -94,7 +94,7 @@ current version heading for user-facing changes.
 
 ## Cheat sheet
 
-There is a printable one-page reference for this package at
+There is a printable two-page reference for this package at
 <https://sportsdataverse.org/cheatsheets/sdvplotR-cfb4th-cfbseedR.pdf>, one of
 [a set covering every SportsDataverse package](https://sportsdataverse.org/cheatsheets).
 Keep it in mind when adding or renaming an exported function: the sheet is a
