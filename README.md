@@ -187,9 +187,9 @@ stars](https://img.shields.io/github/stars/sportsdataverse/cfb4th.svg?color=eee&
 
 ## **Cheat sheet**
 
-A printable one-page reference for **`cfb4th`**, shared with **`cfbplotR`** and **`cfbseedR`**.
+A printable two-page reference for **`cfb4th`**, shared with **`sdvplotR`** and **`cfbseedR`**.
 
-📄 **[Download the cfbplotR / cfb4th / cfbseedR cheat sheet (PDF)](https://sportsdataverse.org/cheatsheets/cfbplotR-cfb4th-cfbseedR.pdf)**
+📄 **[Download the sdvplotR / cfb4th / cfbseedR cheat sheet (PDF)](https://sportsdataverse.org/cheatsheets/sdvplotR-cfb4th-cfbseedR.pdf)**
 
 Free to download, print and hand out; light and dark, US Letter landscape.
 Every SportsDataverse package has one — browse them all at
