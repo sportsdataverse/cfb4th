@@ -113,6 +113,14 @@ test_that("plays the models could not score warn instead of returning silent NAs
     "could be scored"
   )
   testthat::expect_true(is.na(out$go_wp))
+
+  # a play the models do not score by design (here no pre-game line, from the
+  # ESPN path, which is not filtered) is NA without the download warning
+  no_line <- play
+  no_line$spread <- NA_real_
+  no_line$type <- "reg"
+  testthat::expect_no_warning(out <- suppressMessages(cfb4th::add_4th_probs(no_line)))
+  testthat::expect_true(is.na(out$go_wp))
 })
 
 test_that("cfb4th_clear_cache() clears cfbfastR's model cache and cfb4th's old one", {

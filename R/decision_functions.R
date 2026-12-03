@@ -69,10 +69,17 @@ score_fourth_downs <- function(df) {
     for (col in prob_cols) out[[col]][rows] <- res[[col]]
   }
 
+  # A play cfbfastR does not score (no pre-game line, 30 seconds or fewer left
+  # in the half, the ball on a goal line) is NA by design. If none of the plays
+  # it would score came back scored, the models were not there.
+  eligible <- stats::complete.cases(plays) &
+    plays$adj_TimeSecsRem > 30 & plays$period <= 4 &
+    plays$yards_to_goal > 0 & plays$yards_to_goal < 100
   scored <- !is.na(out$go_wp) | !is.na(out$fg_wp) | !is.na(out$punt_wp)
-  if (n > 0 && !any(scored)) {
+  if (any(eligible) && !any(scored[eligible])) {
+    n_eligible <- sum(eligible)
     cli::cli_warn(c(
-      "None of the {n} play{?s} could be scored by {.pkg cfbfastR}'s fourth-down models.",
+      "None of the {n_eligible} play{?s} with complete inputs could be scored by {.pkg cfbfastR}'s fourth-down models.",
       "i" = "The models are downloaded from the {.val cfb_model_artifacts} release of sportsdataverse-data on first use; check your network connection.",
       "i" = "A failed download is remembered for the session: run {.code cfbfastR::cfb_clear_model_cache()} before trying again."
     ))
