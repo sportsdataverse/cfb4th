@@ -43,6 +43,10 @@ jobs:
         env:
           GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
         with:
+          # cfbfastR >= 3.1.0 is not on CRAN yet: the action's pandoc check
+          # resolves the dependencies without Config/Needs/coverage, so it needs
+          # the r-universe build to find one
+          extra-repositories: https://sportsdataverse.r-universe.dev
           extra-packages: any::covr, any::xml2
           needs: coverage
 
