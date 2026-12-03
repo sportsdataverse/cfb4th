@@ -20,9 +20,14 @@
 #'
 #' `df` needs the columns `home`, `pos_team`, `spread`, `over_under`, `period`,
 #' `TimeSecsRem`, `adj_TimeSecsRem`, `down`, `distance`, `yards_to_goal`,
-#' `pos_score_diff_start`, `pos_team_timeouts_rem_before` and
-#' `def_pos_team_timeouts_rem_before`, and should have `season`.
+#' `pos_score_diff_start`, `pos_team_receives_2H_kickoff`,
+#' `pos_team_timeouts_rem_before` and `def_pos_team_timeouts_rem_before`, and
+#' should have `season`.
 #'
+#' * `pos_team_receives_2H_kickoff` is `1` when the team with the ball receives
+#'   the second-half kickoff and `0` otherwise ([get_4th_plays()] builds it).
+#'   'cfbfastR' reads it for first-half plays and leaves the decision columns
+#'   `NA` without it.
 #' * `spread` is the home team's line in the CFBD convention: negative when the
 #'   home team is favoured (`-7` is the home team giving seven points).
 #'   `over_under` is the game total.
