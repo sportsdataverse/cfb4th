@@ -31,8 +31,10 @@
   [`get_4th_plays()`](https://cfb4th.sportsdataverse.org/reference/get_4th_plays.md)
   now returns `season`.
 - `spread` keeps its convention (the CFBD home line, negative when the
-  home team is favoured). `pos_team_receives_2H_kickoff` and `half` are
-  no longer read; ‘cfbfastR’ derives the kickoff flag itself.
+  home team is favoured). `half` is no longer read.
+  `pos_team_receives_2H_kickoff` is still required: ‘cfbfastR’ reads it
+  for the second-half win probability and leaves the decision columns
+  `NA` without it.
 - [`add_4th_probs()`](https://cfb4th.sportsdataverse.org/reference/add_4th_probs.md)
   names any of its required columns that are missing, warns instead of
   returning silent `NA`s when the models return nothing for a scorable

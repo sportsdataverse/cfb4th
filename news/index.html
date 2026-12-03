@@ -98,7 +98,7 @@
 <li>
 <code><a href="../reference/add_4th_probs.html">add_4th_probs()</a></code> reads a <code>season</code> column: the fourth-down and field-goal models take the season’s rule era. A play without one is scored as a current-season game, with a warning. <code><a href="../reference/get_4th_plays.html">get_4th_plays()</a></code> now returns <code>season</code>.</li>
 <li>
-<code>spread</code> keeps its convention (the CFBD home line, negative when the home team is favoured). <code>pos_team_receives_2H_kickoff</code> and <code>half</code> are no longer read; ‘cfbfastR’ derives the kickoff flag itself.</li>
+<code>spread</code> keeps its convention (the CFBD home line, negative when the home team is favoured). <code>half</code> is no longer read. <code>pos_team_receives_2H_kickoff</code> is still required: ‘cfbfastR’ reads it for the second-half win probability and leaves the decision columns <code>NA</code> without it.</li>
 <li>
 <code><a href="../reference/add_4th_probs.html">add_4th_probs()</a></code> names any of its required columns that are missing, warns instead of returning silent <code>NA</code>s when the models return nothing for a scorable play or <code>punt_wp</code> is missing where punting is an option (usually a failed download), and replaces decision columns the input already has (grouped or not) rather than suffixing them.</li>
 <li>

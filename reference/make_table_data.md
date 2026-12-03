@@ -61,8 +61,8 @@ try({
 #> # A tibble: 3 × 5
 #>   choice             choice_prob success_prob fail_wp success_wp
 #>   <chr>                    <dbl>        <dbl>   <dbl>      <dbl>
-#> 1 Go for it                 87.4         52.0    81.3       93.1
-#> 2 Punt                      86.9         NA      NA         NA  
-#> 3 Field goal attempt        84.9         38.7    81.2       90.6
+#> 1 Go for it                 84.7         51.8    78.3       90.7
+#> 2 Punt                      83.7         NA      NA         NA  
+#> 3 Field goal attempt        82.4         38.7    78.3       88.8
 # }
 ```

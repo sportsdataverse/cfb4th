@@ -104,7 +104,7 @@ one_play %>%
 
 | pos_team | distance | yards_to_goal | go_boost | first_down_prob | wp_fail | wp_succeed | go_wp | fg_make_prob | miss_fg_wp | make_fg_wp | fg_wp | punt_wp |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Utah | 4 | 40 | 0.58 | 0.52 | 0.81 | 0.93 | 0.87 | 0.39 | 0.81 | 0.91 | 0.85 | 0.87 |
+| Utah | 4 | 40 | 1 | 0.52 | 0.78 | 0.91 | 0.85 | 0.39 | 0.78 | 0.89 | 0.82 | 0.84 |
 
 ### Make a summary table
 
@@ -126,9 +126,9 @@ one_table %>%
 
 | choice             | choice_prob | success_prob | fail_wp | success_wp |
 |:-------------------|------------:|-------------:|--------:|-----------:|
-| Go for it          |        87.4 |         52.0 |    81.3 |       93.1 |
-| Punt               |        86.9 |           NA |      NA |         NA |
-| Field goal attempt |        84.9 |         38.7 |    81.2 |       90.6 |
+| Go for it          |        84.7 |         51.8 |    78.3 |       90.7 |
+| Punt               |        83.7 |           NA |      NA |         NA |
+| Field goal attempt |        82.4 |         38.7 |    78.3 |       88.8 |
 
 ``` r
 
@@ -143,8 +143,8 @@ choice_wp <- function(choice) {
 }
 ```
 
-Looking at the table, the offense would be expected to have 87.4% win
-probability if they had gone for it and 86.9% if they punted.
+Looking at the table, the offense would be expected to have 84.7% win
+probability if they had gone for it and 83.7% if they punted.
 
 ### Getting 4th down plays from a live game
 
@@ -180,8 +180,8 @@ plays %>%
 
 | choice             | choice_prob | success_prob | fail_wp | success_wp |
 |:-------------------|------------:|-------------:|--------:|-----------:|
-| Go for it          |         6.0 |         27.1 |     2.4 |       15.7 |
-| Field goal attempt |         4.4 |         70.2 |     2.4 |        5.2 |
+| Field goal attempt |        10.3 |         70.2 |     3.3 |       13.2 |
+| Go for it          |         8.0 |         28.9 |     3.2 |       19.5 |
 | Punt               |          NA |           NA |      NA |         NA |
 
 ## **Our Authors**

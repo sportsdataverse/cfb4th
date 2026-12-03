@@ -161,8 +161,13 @@ are downloaded the first time they are needed and cached by 'cfbfastR'; see
 <code><a href="cfb4th_clear_cache.html">cfb4th_clear_cache()</a></code>.</p>
 <p><code>df</code> needs the columns <code>home</code>, <code>pos_team</code>, <code>spread</code>, <code>over_under</code>, <code>period</code>,
 <code>TimeSecsRem</code>, <code>adj_TimeSecsRem</code>, <code>down</code>, <code>distance</code>, <code>yards_to_goal</code>,
-<code>pos_score_diff_start</code>, <code>pos_team_timeouts_rem_before</code> and
-<code>def_pos_team_timeouts_rem_before</code>, and should have <code>season</code>.</p><ul><li><p><code>spread</code> is the home team's line in the CFBD convention: negative when the
+<code>pos_score_diff_start</code>, <code>pos_team_receives_2H_kickoff</code>,
+<code>pos_team_timeouts_rem_before</code> and <code>def_pos_team_timeouts_rem_before</code>, and
+should have <code>season</code>.</p><ul><li><p><code>pos_team_receives_2H_kickoff</code> is <code>1</code> when the team with the ball receives
+the second-half kickoff and <code>0</code> otherwise (<code><a href="get_4th_plays.html">get_4th_plays()</a></code> builds it).
+'cfbfastR' reads it for first-half plays and leaves the decision columns
+<code>NA</code> without it.</p></li>
+<li><p><code>spread</code> is the home team's line in the CFBD convention: negative when the
 home team is favoured (<code>-7</code> is the home team giving seven points).
 <code>over_under</code> is the game total.</p></li>
 <li><p><code>season</code> sets the rule era the fourth-down and field-goal models read
