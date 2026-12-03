@@ -1,6 +1,7 @@
 play <-
   tibble::tibble(
     # Game Info
+    season = 2024,
     home = "Utah",
     away = "BYU",
     pos_team = "Utah",

@@ -280,6 +280,7 @@ get_4th_plays <- function(df) {
           ) %>%
           dplyr::select(
             "game_id",
+            "season",
             "play_id" = "id",
             "yr",
             "desc",

@@ -9,8 +9,40 @@
 #' @description Get various probabilities associated with each option on 4th downs (go
 #' for it, kick field goal, punt).
 #'
+#' @details Each option is scored as a win probability with the shared
+#' SportsDataverse models -- the fourth-down yards-gained model and the
+#' expected-points, win-probability and field-goal models of the
+#' `cfb_model_artifacts` release of sportsdataverse-data, and its punt
+#' end-yardline distribution -- by the fourth-down surface of 'cfbfastR', so a
+#' play gets the same numbers here as in 'cfbfastR' play-by-play. The models
+#' are downloaded the first time they are needed and cached by 'cfbfastR'; see
+#' [cfb4th_clear_cache()].
+#'
+#' `df` needs the columns `home`, `pos_team`, `spread`, `over_under`, `period`,
+#' `TimeSecsRem`, `adj_TimeSecsRem`, `down`, `distance`, `yards_to_goal`,
+#' `pos_score_diff_start`, `pos_team_timeouts_rem_before` and
+#' `def_pos_team_timeouts_rem_before`, and should have `season`.
+#'
+#' * `spread` is the home team's line in the CFBD convention: negative when the
+#'   home team is favoured (`-7` is the home team giving seven points).
+#'   `over_under` is the game total.
+#' * `season` sets the rule era the fourth-down and field-goal models read
+#'   (seasons through 2006, 2007-2013, 2014-2020, and 2021 on). A play without
+#'   one is scored as a current-season game, with a warning.
+#' * Without a `type` column, `df` is taken to be 'cfbfastR' play-by-play and
+#'   only the 4th downs in regulation with more than 30 seconds left, a
+#'   `spread`, a `pos_team` and `yards_to_goal` > 0 are scored. With one (as
+#'   from [get_4th_plays()]), every row is scored as a 4th down.
+#'
+#' A play is left `NA` where 'cfbfastR' does not score it: with 30 seconds or
+#' fewer left in the half, at `yards_to_goal` 0 or 100, or without a pre-game
+#' line. `punt_wp` is `NA` inside the opponent's 31, where the punt
+#' distribution has no data, and `go_boost` then compares going for it with
+#' the field goal.
+#'
 #' @param df A data frame of decisions to be computed for.
-#' @return The input data frame with the following columns added:
+#' @return The input data frame with the following columns added (any
+#'   existing columns of these names are replaced):
 #' \describe{
 #' \item{go_boost}{Gain (or loss) in win prob associated with choosing to go for it (percentage points).}
 #' \item{first_down_prob}{Probability of earning a first down if going for it on 4th down.}
@@ -32,6 +64,7 @@
 #'  play <-
 #'   tibble::tibble(
 #'     # Game Info
+#'     season = 2024,
 #'     home = "Utah",
 #'     away = "BYU",
 #'     pos_team = "Utah",
@@ -55,23 +88,31 @@
 #'
 #'   )
 #'
-#'  # the fourth-down and win-probability models are downloaded the first time
-#'  # they are needed; try() keeps the example from failing without network
+#'  # the models are downloaded the first time they are needed; try() keeps
+#'  # the example from failing without network
 #'  try(cfb4th::add_4th_probs(play))
 #'
 #' }
 
 add_4th_probs <- function(df) {
 
+  # recomputed, so a frame that already has them (cfbfastR play-by-play has an
+  # `fg_make_prob` of its own) gets them replaced rather than suffixed
   original_df <- df %>%
+    dplyr::select(-dplyr::any_of(prob_cols)) %>%
     dplyr::mutate(index = seq_len(dplyr::n()))
 
-  modified_df <- original_df
-  if ("fg_make_prob" %in% names(original_df)) {
-    original_df <- original_df %>%
-      dplyr::select(-"fg_make_prob")
+  if (nrow(original_df) > 0) {
+    missing_cols <- setdiff(scoring_cols, names(original_df))
+    if (length(missing_cols) > 0) {
+      cli::cli_abort(c(
+        "{.arg df} is missing {length(missing_cols)} column{?s} the models need: {.field {missing_cols}}.",
+        "i" = "See {.help cfb4th::add_4th_probs} for the columns and their conventions."
+      ))
+    }
   }
 
+  modified_df <- original_df
   if (nrow(original_df) > 0 && !"type" %in% names(df)) {
     # message("type not found. Assuming an cfbfastR df and doing necessary cleaning . . .")
     modified_df <- original_df %>%
@@ -96,28 +137,16 @@ add_4th_probs <- function(df) {
   df <- modified_df %>%
     prepare_df()
 
-  if (!"runoff" %in% names(df)) {
-    df$runoff <- 0L
-  }
-
   message(glue::glue("Computing probabilities for {nrow(df)} plays. . ."))
-  df <- df %>%
-    add_probs() %>%
-    dplyr::mutate(play_no = seq_len(dplyr::n())) %>%
-    dplyr::group_by(.data$play_no) %>%
-    dplyr::mutate(
-      punt_prob = dplyr::if_else(is.na(.data$punt_wp), 0, .data$punt_wp),
-      max_non_go = max(.data$fg_wp, .data$punt_prob, na.rm = TRUE),
-      go_boost = 100 * (.data$go_wp - .data$max_non_go)) %>%
-    dplyr::ungroup() %>%
-    dplyr::select("index", dplyr::all_of(prob_cols))
+  probs <- score_fourth_downs(df)
+  probs$index <- df$index
 
   original_df %>%
-    dplyr::left_join(df, by = c("index")) %>%
-    dplyr::select(-"index") %>%
-    return()
+    dplyr::left_join(probs, by = "index") %>%
+    dplyr::select(-"index")
 
 }
+
 
 #' Load calculated 4th down probabilities from `cfbfastR` data
 #'

@@ -10,7 +10,8 @@ add_4th_probs(df)
 \item{df}{A data frame of decisions to be computed for.}
 }
 \value{
-The input data frame with the following columns added:
+The input data frame with the following columns added (any
+existing columns of these names are replaced):
 \describe{
 \item{go_boost}{Gain (or loss) in win prob associated with choosing to go for it (percentage points).}
 \item{first_down_prob}{Probability of earning a first down if going for it on 4th down.}
@@ -31,11 +32,45 @@ is returned with these columns \code{NA}, with a warning unless it has no rows.
 Get various probabilities associated with each option on 4th downs (go
 for it, kick field goal, punt).
 }
+\details{
+Each option is scored as a win probability with the shared
+SportsDataverse models -- the fourth-down yards-gained model and the
+expected-points, win-probability and field-goal models of the
+\code{cfb_model_artifacts} release of sportsdataverse-data, and its punt
+end-yardline distribution -- by the fourth-down surface of 'cfbfastR', so a
+play gets the same numbers here as in 'cfbfastR' play-by-play. The models
+are downloaded the first time they are needed and cached by 'cfbfastR'; see
+\code{\link[=cfb4th_clear_cache]{cfb4th_clear_cache()}}.
+
+\code{df} needs the columns \code{home}, \code{pos_team}, \code{spread}, \code{over_under}, \code{period},
+\code{TimeSecsRem}, \code{adj_TimeSecsRem}, \code{down}, \code{distance}, \code{yards_to_goal},
+\code{pos_score_diff_start}, \code{pos_team_timeouts_rem_before} and
+\code{def_pos_team_timeouts_rem_before}, and should have \code{season}.
+\itemize{
+\item \code{spread} is the home team's line in the CFBD convention: negative when the
+home team is favoured (\code{-7} is the home team giving seven points).
+\code{over_under} is the game total.
+\item \code{season} sets the rule era the fourth-down and field-goal models read
+(seasons through 2006, 2007-2013, 2014-2020, and 2021 on). A play without
+one is scored as a current-season game, with a warning.
+\item Without a \code{type} column, \code{df} is taken to be 'cfbfastR' play-by-play and
+only the 4th downs in regulation with more than 30 seconds left, a
+\code{spread}, a \code{pos_team} and \code{yards_to_goal} > 0 are scored. With one (as
+from \code{\link[=get_4th_plays]{get_4th_plays()}}), every row is scored as a 4th down.
+}
+
+A play is left \code{NA} where 'cfbfastR' does not score it: with 30 seconds or
+fewer left in the half, at \code{yards_to_goal} 0 or 100, or without a pre-game
+line. \code{punt_wp} is \code{NA} inside the opponent's 31, where the punt
+distribution has no data, and \code{go_boost} then compares going for it with
+the field goal.
+}
 \examples{
 \donttest{
  play <-
   tibble::tibble(
     # Game Info
+    season = 2024,
     home = "Utah",
     away = "BYU",
     pos_team = "Utah",
@@ -59,8 +94,8 @@ for it, kick field goal, punt).
 
   )
 
- # the fourth-down and win-probability models are downloaded the first time
- # they are needed; try() keeps the example from failing without network
+ # the models are downloaded the first time they are needed; try() keeps
+ # the example from failing without network
  try(cfb4th::add_4th_probs(play))
 
 }

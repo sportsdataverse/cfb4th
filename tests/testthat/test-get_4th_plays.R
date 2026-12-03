@@ -14,7 +14,7 @@ test_that("get_4th_plays() returns its documented columns (offline ESPN fixture)
   plays <- get_4th_plays(usc_utah)
 
   expect_named(plays, c(
-    "game_id", "play_id", "yr", "desc", "play_text", "type", "qtr",
+    "game_id", "season", "play_id", "yr", "desc", "play_text", "type", "qtr",
     "period", "half", "TimeSecsRem", "time", "pos_team", "def_pos_team",
     "abbreviation", "away", "home", "yards_to_goal", "down", "yardline",
     "distance", "pos_team_timeouts_rem_before", "def_pos_team_timeouts_rem_before",
@@ -30,6 +30,8 @@ test_that("get_4th_plays() returns its documented columns (offline ESPN fixture)
   expect_false(anyNA(plays$desc))
   expect_equal(unique(plays$spread), 3.5)
   expect_equal(unique(plays$over_under), 53.5)
+  # the models read the season's rule era, so the plays carry it
+  expect_equal(unique(plays$season), 2019)
 })
 
 test_that("get_4th_plays() errors by name on a failed game lookup", {

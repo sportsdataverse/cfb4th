@@ -1,7 +1,7 @@
 Type: Package
 Package: cfb4th
 Title: Optimal Fourth Down Decisions in College Football
-Version: 0.2.0
+Version: 0.3.0
 Authors@R: c(
     person("Jared", "Lee", , "13jaredlee@gmail.com", role = c("aut", "cph")),
     person("Ben", "Baldwin", , "bbaldwin206@gmail.com", role = "aut"),
@@ -12,13 +12,13 @@ Authors@R: c(
 Description: Estimate the outcomes of fourth down plays in National
     Collegiate Athletic Association (NCAA) football and compare the win
     probability of going for it, attempting a field goal and punting. Each
-    option is scored with expected points, field goal, fourth down
-    conversion and win probability models fitted on 'cfbfastR'
-    play-by-play data, following the approach of 'nfl4th' for the
-    National Football League. Fourth down plays from a single game can be
-    pulled from 'ESPN' and prepared for scoring, and whole seasons of
-    'cfbfastR' play-by-play can be loaded with the decision columns
-    added.
+    option is scored with the shared 'SportsDataverse' fourth down,
+    expected points, field goal and win probability models, through the
+    fourth down decision surface of 'cfbfastR', following the approach of
+    'nfl4th' for the National Football League. Fourth down plays from a
+    single game can be pulled from 'ESPN' and prepared for scoring, and
+    whole seasons of 'cfbfastR' play-by-play can be loaded with the
+    decision columns added.
 License: MIT + file LICENSE
 URL: https://cfb4th.sportsdataverse.org/,
     https://github.com/sportsdataverse/cfb4th
@@ -26,7 +26,8 @@ BugReports: https://github.com/sportsdataverse/cfb4th/issues
 Depends:
     R (>= 4.1.0)
 Imports:
-    cfbfastR (>= 1.4.0),
+    arrow,
+    cfbfastR (>= 3.1.0),
     cli (>= 3.0.0),
     dplyr (>= 1.0.0),
     glue,
@@ -34,9 +35,8 @@ Imports:
     janitor,
     jsonlite,
     magrittr,
-    mgcv,
-    nnet,
     purrr,
+    stats,
     stringr,
     tibble,
     tidyr,
@@ -44,7 +44,9 @@ Imports:
     xgboost (>= 2.0.0)
 Suggests:
     testthat (>= 3.1.7)
-Config/Needs/website: gt, knitr, rmarkdown
+Config/Needs/check: sportsdataverse/cfbfastR
+Config/Needs/coverage: sportsdataverse/cfbfastR
+Config/Needs/website: gt, knitr, rmarkdown, sportsdataverse/cfbfastR
 Config/testthat/edition: 3
 Encoding: UTF-8
 Language: en-US

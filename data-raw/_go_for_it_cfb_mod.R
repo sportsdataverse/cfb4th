@@ -1,3 +1,7 @@
+# Retired in cfb4th 0.3.0: the package now scores cfbfastR's shared models
+# (the cfb_model_artifacts release of sportsdataverse-data) and no longer
+# uses the model this script fit. Kept for the record of the 0.1-0.2 lineage.
+
 library(tidyverse)
 library(tidymodels)
 
