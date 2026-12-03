@@ -34,12 +34,14 @@ NULL
 # are installed.
 
 # The columns cfbfastR's fourth-down state is built from. `is_home` is derived
-# by cfbfastR from `pos_team == home`; the second-half kickoff flag and the
-# implied team total are derived by cfbfastR too.
+# by cfbfastR from `pos_team == home`, and the implied team total too. The
+# second-half kickoff flag is not: cfbfastR returns NA decision columns without
+# it rather than guessing it from `is_home`.
 scoring_cols <- c(
   "home", "pos_team", "spread", "over_under",
   "period", "TimeSecsRem", "adj_TimeSecsRem",
   "down", "distance", "yards_to_goal", "pos_score_diff_start",
+  "pos_team_receives_2H_kickoff",
   "pos_team_timeouts_rem_before", "def_pos_team_timeouts_rem_before"
 )
 
