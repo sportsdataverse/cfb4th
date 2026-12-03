@@ -1,3 +1,7 @@
+# Retired in cfb4th 0.3.0: the package now scores cfbfastR's shared models
+# (the cfb_model_artifacts release of sportsdataverse-data) and no longer
+# uses the model this script fit. Kept for the record of the 0.1-0.2 lineage.
+
 fgs_data <- pbp %>%
   filter(str_detect(play_type,"Field Goal")) %>%
   transmute(yards_to_goal,result = ifelse(str_detect(play_type,"Good"),1,0))

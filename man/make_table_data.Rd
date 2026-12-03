@@ -20,6 +20,7 @@ Get a table with the probabilities on 4th down.
 play <-
   tibble::tibble(
     # Game Info
+    season = 2024,
     home = "Utah",
     away = "BYU",
     pos_team = "Utah",
@@ -43,8 +44,8 @@ play <-
 
   )
 
-# the fourth-down and win-probability models are downloaded the first time
-# they are needed; try() keeps the example from failing without network
+# the models are downloaded the first time they are needed; try() keeps
+# the example from failing without network
 try({
   probs <- cfb4th::add_4th_probs(play)
   cfb4th::make_table_data(probs)

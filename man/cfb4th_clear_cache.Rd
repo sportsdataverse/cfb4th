@@ -2,26 +2,35 @@
 % Please edit documentation in R/cache.R
 \name{cfb4th_clear_cache}
 \alias{cfb4th_clear_cache}
-\title{Reset the cfb4th model cache}
+\title{Reset the model cache}
 \usage{
 cfb4th_clear_cache(type = c("all", "fd_model", "wp_model"))
 }
 \arguments{
-\item{type}{One of \code{"all"} (the default), \code{"fd_model"} or \code{"wp_model"}.}
+\item{type}{Deprecated and ignored. The models used to be cached one by one
+(\code{"fd_model"}, \code{"wp_model"}); they are now cleared together, whatever
+\code{type} is. Any value other than \code{"all"} warns.}
 }
 \value{
 Returns \code{TRUE} invisibly once the cache has been cleared.
 }
 \description{
-The fourth-down conversion and win-probability models are downloaded the
-first time they are needed and cached under
-\code{tools::R_user_dir("cfb4th", "cache")}, in a folder named after the package
-version; caches left by other versions are removed when a model is cached.
-Clear the cache to force a fresh download, for example after a model update.
+The fourth-down, win-probability, expected-points and field-goal models, and
+the punt distribution, are the shared SportsDataverse models that
+'cfbfastR' downloads from the \code{cfb_model_artifacts} release of
+sportsdataverse-data the first time they are needed and caches under
+\code{tools::R_user_dir("cfbfastR", "cache")}. \code{cfb4th_clear_cache()} clears that
+cache with \code{\link[cfbfastR:cfb_clear_model_cache]{cfbfastR::cfb_clear_model_cache()}}, and also removes the folder
+\code{tools::R_user_dir("cfb4th", "cache")} where cfb4th 0.2.0 and earlier kept
+their own models. Clear the cache to force a fresh download, for example
+after a model update.
+
+A cleared cache leaves nothing to fall back on offline, so clear it only with
+a working connection.
 }
 \examples{
 # point the cache at a temporary folder, so the example leaves your cached
-# model files alone (it still drops this session's in-memory copies)
+# models alone (it still drops the models loaded in this session)
 old <- Sys.getenv("R_USER_CACHE_DIR", unset = NA)
 Sys.setenv(R_USER_CACHE_DIR = tempfile())
 cfb4th_clear_cache()

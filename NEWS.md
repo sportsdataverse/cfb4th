@@ -1,3 +1,39 @@
+# cfb4th 0.3.0
+
+* **The fourth-down decision now uses the shared SportsDataverse models.**
+  `add_4th_probs()` (and so `load_4th_pbp()`) scores each option with the
+  fourth-down surface of 'cfbfastR' (>= 3.1.0): the fourth-down yards-gained
+  model (`fd_model`, nine features including the rule era), the
+  expected-points, spread-aware win-probability and field-goal models and the
+  punt end-yardline distribution of the `cfb_model_artifacts` release of
+  sportsdataverse-data -- the models 'cfbfastR' and sportsdataverse-py score.
+  A play gets the same `go_wp`, `fg_wp`, `punt_wp` and `go_boost` here as in
+  'cfbfastR' play-by-play; a parity test on 302 real 2023 fourth downs pins
+  that. The numbers change from 0.2.0, whose own 2014-2020 fourth-down and
+  win-probability models are retired.
+* The `model_archive` downloads are retired: 'cfbfastR' downloads the shared
+  models on first use and caches them under
+  `tools::R_user_dir("cfbfastR", "cache")`, refreshing a cached copy once it is
+  a day old. The legacy expected-points (`nnet`) and field-goal (`mgcv`) models
+  and the punt table no longer ship in the package, which drops the `mgcv` and
+  `nnet` dependencies and adds `arrow` (to read the punt distribution).
+* `add_4th_probs()` reads a `season` column: the fourth-down and field-goal
+  models take the season's rule era. A play without one is scored as a
+  current-season game, with a warning. `get_4th_plays()` now returns `season`.
+* `spread` keeps its convention (the CFBD home line, negative when the home
+  team is favoured). `pos_team_receives_2H_kickoff` and `half` are no longer
+  read; 'cfbfastR' derives the kickoff flag itself.
+* `add_4th_probs()` names any of its required columns that are missing, warns
+  instead of returning silent `NA`s when the models return nothing for a
+  scorable play or `punt_wp` is missing where punting is an option (usually a
+  failed download), and replaces decision columns the input already has
+  (grouped or not) rather than suffixing them.
+* `cfb4th_clear_cache()` clears the 'cfbfastR' model cache
+  (`cfbfastR::cfb_clear_model_cache()`) and removes the folder cfb4th 0.2.0
+  cached its models in. Its `type` argument is deprecated: it is ignored, with
+  a warning, and everything is cleared. The `cfb4th.force_cache` option is no
+  longer used.
+
 # cfb4th 0.2.0
 
 * First CRAN release.

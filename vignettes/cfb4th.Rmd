@@ -71,12 +71,13 @@ data %>%
 
 The below shows the bare minimum amount of information that has to be fed to `cfb4th` in order to compute 4th down decision recommendations. The main function on user-input data is `add_4th_probs()`.
 
-Teams are included to help the model easily track the simulations.
+Teams are included to help the model easily track the simulations. The `season` sets the rule era the fourth-down and field-goal models read, and `spread` is the home team's line, negative when the home team is favoured.
 
 ```{r ex3}
 one_play <-
   tibble::tibble(
       # Game Info
+      season = 2024,
       home = "Utah",
       away = "BYU",
       pos_team = "Utah",
@@ -114,13 +115,23 @@ one_play %>%
 Let's put the play above into a table using the provided function `make_table_data()`, which makes it easier to interpret the recommendations for a play. This function only works with one play at a time since it makes a table using the results from the play.
 
 ```{r table1}
-one_play %>%
+one_table <- one_play %>%
   cfb4th::add_4th_probs() %>%
-  cfb4th::make_table_data() %>%
+  cfb4th::make_table_data()
+one_table %>%
   knitr::kable(digits = 1)
+# the sentence below quotes two of these; stop rather than print "NA%" if the
+# play could not be scored (the models are downloaded on first use)
+choice_wp <- function(choice) {
+  wp <- one_table$choice_prob[one_table$choice == choice]
+  if (length(wp) != 1 || is.na(wp)) {
+    stop("The example play could not be scored; check the network connection.")
+  }
+  round(wp, 1)
+}
 ```
 
-Looking at the table, the offense would be expected to have 86.5% win probability if they had gone for it and 85% if they punted. 
+Looking at the table, the offense would be expected to have `r choice_wp("Go for it")`% win probability if they had gone for it and `r choice_wp("Punt")`% if they punted.
 
 
 ## Getting 4th down plays from a live game

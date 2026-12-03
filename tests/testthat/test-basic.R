@@ -3,8 +3,9 @@ source("helper.R")
 test_that("Calculate one play", {
   # add_4th_probs relies on model downloads. Better skip this on cran
   testthat::skip_on_cran()
+  testthat::skip_if_offline()
 
-  probs <- cfb4th::add_4th_probs(play)
+  probs <- suppressMessages(cfb4th::add_4th_probs(play))
 
   # positive go boost
   testthat::expect_gt(probs$go_boost, 0)
@@ -14,8 +15,9 @@ test_that("Calculate one play", {
 test_that("Make the table", {
   # add_4th_probs relies on model downloads. Better skip this on cran
   testthat::skip_on_cran()
+  testthat::skip_if_offline()
 
-  probs <- cfb4th::add_4th_probs(play)
+  probs <- suppressMessages(cfb4th::add_4th_probs(play))
   table <- cfb4th::make_table_data(probs)
 
   fg_row <- table %>% dplyr::filter(choice == "Field goal attempt")
@@ -27,54 +29,158 @@ test_that("Make the table", {
 
 })
 
-test_that("a failed model download is one informative error", {
-  # point the fd_model URL at a port nothing listens on: no network needed
+# a stand-in for cfbfastR's fourth-down surface: records what it was given and
+# returns its columns, with recognisable values
+fake_surface <- function(calls) {
+  function(df, season) {
+    calls$df <- c(calls$df, list(df))
+    calls$season <- c(calls$season, season)
+    n <- nrow(df)
+    out <- df
+    for (col in c("go_wp", "first_down_prob", "wp_succeed", "wp_fail",
+                  "fourth_down_fg_make_prob", "make_fg_wp", "miss_fg_wp",
+                  "fg_wp", "punt_wp", "go_boost")) {
+      out[[col]] <- rep(season / 1e4, n)
+    }
+    out$fourth_down_recommendation <- rep("go", n)
+    out
+  }
+}
+
+test_that("add_4th_probs() scores through cfbfastR's surface, one season at a time", {
+  calls <- new.env()
+  testthat::local_mocked_bindings(cfbfastr_fourth_down = fake_surface(calls), .package = "cfb4th")
+
+  plays <- dplyr::bind_rows(
+    dplyr::mutate(play, season = 2019),
+    dplyr::mutate(play, season = 2024, pos_team_timeouts_rem_before = -1),
+    dplyr::mutate(play, season = 2019, yards_to_goal = 10)
+  )
+  plays$is_home <- 0   # cfbfastR derives is_home from pos_team == home
+  plays$go_wp <- 99    # an existing decision column is replaced, not suffixed
+  out <- suppressMessages(cfb4th::add_4th_probs(plays))
+
+  testthat::expect_equal(calls$season, c(2019, 2024))
+  testthat::expect_named(calls$df[[1]], cfb4th:::scoring_cols)
+  testthat::expect_equal(calls$df[[1]]$yards_to_goal, c(40, 10))
+  # the spread goes to cfbfastR untouched, in the CFBD home-line convention
+  testthat::expect_equal(calls$df[[1]]$spread, c(-7, -7))
+  # a negative timeout count is reset to 3
+  testthat::expect_equal(calls$df[[2]]$pos_team_timeouts_rem_before, 3)
+
+  testthat::expect_equal(nrow(out), 3)
+  testthat::expect_false(any(grepl("[.](x|y)$", names(out))))
+  testthat::expect_equal(out$go_wp, c(0.2019, 0.2024, 0.2019))
+  # cfbfastR's namespaced field-goal column comes back under cfb4th's name
+  testthat::expect_equal(out$fg_make_prob, c(0.2019, 0.2024, 0.2019))
+  testthat::expect_false("fourth_down_fg_make_prob" %in% names(out))
+  testthat::expect_true(all(cfb4th:::prob_cols %in% names(out)))
+})
+
+test_that("a play without a season is scored as a current-season game, with a warning", {
+  calls <- new.env()
   testthat::local_mocked_bindings(
-    model_url = function(name) "http://127.0.0.1:9/fd_model.rds",
+    cfbfastr_fourth_down = fake_surface(calls),
+    default_season = function() 2026L,
     .package = "cfb4th"
   )
-  # the failed connection also warns ("cannot open URL"); only the error matters
-  suppressWarnings(
-    testthat::expect_error(cfb4th:::download_model("fd_model"), "could not be downloaded")
+  no_season <- dplyr::select(play, -"season")
+
+  testthat::expect_warning(
+    out <- suppressMessages(cfb4th::add_4th_probs(no_season)),
+    "no .*season"
   )
+  testthat::expect_equal(calls$season, 2026)
+  testthat::expect_false("season" %in% names(out))
 })
 
-test_that("a truncated cache file is replaced, not fatal", {
-  testthat::skip_on_cran()
-
-  cfb4th_clear_cache("wp_model")
-  path <- cfb4th:::cfb4th_model_path("wp_model")
-  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
-  writeBin(as.raw(1:10), path)   # what an interrupted saveRDS() leaves behind
-
-  testthat::expect_s3_class(cfb4th:::wp_model(), "xgb.Booster")
-  testthat::expect_type(readRDS(path), "raw")   # re-downloaded and re-cached
+test_that("add_4th_probs() names the columns it is missing", {
+  testthat::expect_error(
+    cfb4th::add_4th_probs(dplyr::select(play, -"over_under", -"spread")),
+    "spread"
+  )
+  testthat::expect_error(
+    suppressMessages(cfb4th::add_4th_probs(dplyr::select(play, -"over_under"))),
+    "over_under"
+  )
+  # a frame with nothing to score keeps its NA return, whatever the models
+  # would have needed
+  third_down <- dplyr::select(play, -"over_under")
+  third_down$down <- 3
+  testthat::expect_warning(out <- cfb4th::add_4th_probs(third_down), "can be scored")
+  testthat::expect_true(is.na(out$go_wp))
 })
 
-test_that("cfb4th_clear_cache() clears the session copy and the disk copy", {
-  testthat::skip_on_cran()
+test_that("a grouping on a decision column does not survive into the result", {
+  calls <- new.env()
+  testthat::local_mocked_bindings(cfbfastr_fourth_down = fake_surface(calls), .package = "cfb4th")
+  grouped <- dplyr::group_by(dplyr::mutate(play, go_wp = 99), .data$go_wp)
 
-  invisible(cfb4th:::fd_model())
-  testthat::expect_true(exists("fd_model", envir = cfb4th:::.models))
+  out <- suppressMessages(cfb4th::add_4th_probs(grouped))
 
-  testthat::expect_true(cfb4th_clear_cache("fd_model"))
-  testthat::expect_false(exists("fd_model", envir = cfb4th:::.models))
-  testthat::expect_false(file.exists(cfb4th:::cfb4th_model_path("fd_model")))
+  testthat::expect_false(any(grepl("[.](x|y)$", names(out))))
+  testthat::expect_equal(out$go_wp, 0.2024)
 })
 
-test_that("caching a model removes other versions' caches", {
+test_that("a missing punt_wp where punting is an option warns", {
+  no_punt_surface <- function(df, season) {
+    out <- fake_surface(new.env())(df, season)
+    out$punt_wp <- NA_real_
+    out
+  }
+  testthat::local_mocked_bindings(cfbfastr_fourth_down = no_punt_surface, .package = "cfb4th")
+
+  # at the opponent's 40 the punt distribution applies
+  testthat::expect_warning(
+    suppressMessages(cfb4th::add_4th_probs(play)),
+    "punt_wp"
+  )
+  # inside the 31 it does not, so a missing punt_wp is expected
+  close <- dplyr::mutate(play, yards_to_goal = 20)
+  testthat::expect_no_warning(suppressMessages(cfb4th::add_4th_probs(close)))
+})
+
+test_that("plays the models could not score warn instead of returning silent NAs", {
+  na_surface <- function(df, season) {
+    for (col in c(cfb4th:::prob_cols, "fourth_down_fg_make_prob")) df[[col]] <- NA_real_
+    df
+  }
+  testthat::local_mocked_bindings(cfbfastr_fourth_down = na_surface, .package = "cfb4th")
+
+  testthat::expect_warning(
+    out <- suppressMessages(cfb4th::add_4th_probs(play)),
+    "could be scored"
+  )
+  testthat::expect_true(is.na(out$go_wp))
+
+  # a play the models do not score by design (here no pre-game line, from the
+  # ESPN path, which is not filtered) is NA without the download warning
+  no_line <- play
+  no_line$spread <- NA_real_
+  no_line$type <- "reg"
+  testthat::expect_no_warning(out <- suppressMessages(cfb4th::add_4th_probs(no_line)))
+  testthat::expect_true(is.na(out$go_wp))
+})
+
+test_that("cfb4th_clear_cache() clears cfbfastR's model cache and cfb4th's old one", {
   root <- tempfile("cfb4th-cache")
-  dir.create(root)
-  on.exit(unlink(root, recursive = TRUE), add = TRUE)
+  dir.create(file.path(root, "0.2.0"), recursive = TRUE)
+  file.create(file.path(root, "0.2.0", "fd_model.rds"))   # what cfb4th 0.2.0 cached
+  cleared <- FALSE
   testthat::local_mocked_bindings(cfb4th_cache_root = function() root, .package = "cfb4th")
-  current <- cfb4th:::cfb4th_cache_dir()
-  dir.create(file.path(root, "0.0.1"))
-  dir.create(current)
-  file.create(file.path(root, "fd_model.rds"))   # pre-versioned layout
+  testthat::local_mocked_bindings(
+    cfb_clear_model_cache = function() cleared <<- TRUE,
+    .package = "cfbfastR"
+  )
 
-  cfb4th:::prune_cache()
+  testthat::expect_true(cfb4th_clear_cache())
+  testthat::expect_true(cleared)
+  testthat::expect_false(dir.exists(root))
 
-  testthat::expect_identical(list.files(root), basename(current))
+  # `type` is deprecated: it warns, and everything is cleared regardless
+  cleared <- FALSE
+  testthat::expect_warning(cfb4th_clear_cache("fd_model"), "deprecated")
+  testthat::expect_true(cleared)
 })
 
 test_that("load_4th_pbp() joins betting lines onto pbp that already has spread/over_under", {
