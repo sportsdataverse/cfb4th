@@ -120,9 +120,18 @@ one_table <- one_play %>%
   cfb4th::make_table_data()
 one_table %>%
   knitr::kable(digits = 1)
+# the sentence below quotes two of these; stop rather than print "NA%" if the
+# play could not be scored (the models are downloaded on first use)
+choice_wp <- function(choice) {
+  wp <- one_table$choice_prob[one_table$choice == choice]
+  if (length(wp) != 1 || is.na(wp)) {
+    stop("The example play could not be scored; check the network connection.")
+  }
+  round(wp, 1)
+}
 ```
 
-Looking at the table, the offense would be expected to have `r round(one_table$choice_prob[one_table$choice == "Go for it"], 1)`% win probability if they had gone for it and `r round(one_table$choice_prob[one_table$choice == "Punt"], 1)`% if they punted.
+Looking at the table, the offense would be expected to have `r choice_wp("Go for it")`% win probability if they had gone for it and `r choice_wp("Punt")`% if they punted.
 
 
 ## Getting 4th down plays from a live game

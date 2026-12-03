@@ -84,5 +84,18 @@ score_fourth_downs <- function(df) {
       "i" = "A failed download is remembered for the session: run {.code cfbfastR::cfb_clear_model_cache()} before trying again."
     ))
   }
+
+  # The punt distribution is a separate download from the boosters, so it can
+  # fail alone: `punt_wp` is then NA where the distribution covers the spot
+  # (yards_to_goal 31-99) and `go_boost` compares going for it with the field
+  # goal only. Inside the 31 that is by design; here it is not.
+  no_punt <- eligible & scored & is.na(out$punt_wp) & plays$yards_to_goal >= 31
+  if (any(no_punt)) {
+    n_no_punt <- sum(no_punt)
+    cli::cli_warn(c(
+      "{.field punt_wp} could not be scored for {n_no_punt} play{?s} where punting is an option, so {?its/their} {.field go_boost} compares going for it with the field goal only.",
+      "i" = "{.pkg cfbfastR} reads the punt distribution with {.pkg arrow} from the {.val cfb_model_artifacts} release; check your network connection, then run {.code cfbfastR::cfb_clear_model_cache()} and try again."
+    ))
+  }
   out
 }

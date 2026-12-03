@@ -60,10 +60,12 @@ from \code{\link[=get_4th_plays]{get_4th_plays()}}), every row is scored as a 4t
 }
 
 A play is left \code{NA} where 'cfbfastR' does not score it: with 30 seconds or
-fewer left in the half, at \code{yards_to_goal} 0 or 100, or without a pre-game
-line. \code{punt_wp} is \code{NA} inside the opponent's 31, where the punt
-distribution has no data, and \code{go_boost} then compares going for it with
-the field goal.
+fewer left in the game (\code{adj_TimeSecsRem}), at \code{yards_to_goal} 0 or 100, or
+without a pre-game line. \code{punt_wp} is \code{NA} inside the opponent's 31, where
+the punt distribution has no data, and \code{go_boost} then compares going for it
+with the field goal. A warning says so if nothing could be scored, or if
+\code{punt_wp} is missing where the punt distribution applies (both usually a
+failed model download).
 }
 \examples{
 \donttest{

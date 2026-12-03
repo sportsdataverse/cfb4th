@@ -24,11 +24,10 @@
   team is favoured). `pos_team_receives_2H_kickoff` and `half` are no longer
   read; 'cfbfastR' derives the kickoff flag itself.
 * `add_4th_probs()` names any of its required columns that are missing, warns
-  when the models return nothing for any play (usually a failed download)
-  instead of returning silent `NA`s, and replaces decision columns the input
-  already has rather than suffixing them.
-* Plays with 30 seconds or fewer left in a half are left `NA` also when they
-  come from `get_4th_plays()`, as 'cfbfastR' does not score them.
+  instead of returning silent `NA`s when the models return nothing for a
+  scorable play or `punt_wp` is missing where punting is an option (usually a
+  failed download), and replaces decision columns the input already has
+  (grouped or not) rather than suffixing them.
 * `cfb4th_clear_cache()` clears the 'cfbfastR' model cache
   (`cfbfastR::cfb_clear_model_cache()`) and removes the folder cfb4th 0.2.0
   cached its models in. Its `type` argument is deprecated: it is ignored, with

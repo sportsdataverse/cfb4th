@@ -97,8 +97,47 @@ test_that("a play without a season is scored as a current-season game, with a wa
 test_that("add_4th_probs() names the columns it is missing", {
   testthat::expect_error(
     cfb4th::add_4th_probs(dplyr::select(play, -"over_under", -"spread")),
+    "spread"
+  )
+  testthat::expect_error(
+    suppressMessages(cfb4th::add_4th_probs(dplyr::select(play, -"over_under"))),
     "over_under"
   )
+  # a frame with nothing to score keeps its NA return, whatever the models
+  # would have needed
+  third_down <- dplyr::select(play, -"over_under")
+  third_down$down <- 3
+  testthat::expect_warning(out <- cfb4th::add_4th_probs(third_down), "can be scored")
+  testthat::expect_true(is.na(out$go_wp))
+})
+
+test_that("a grouping on a decision column does not survive into the result", {
+  calls <- new.env()
+  testthat::local_mocked_bindings(cfbfastr_fourth_down = fake_surface(calls), .package = "cfb4th")
+  grouped <- dplyr::group_by(dplyr::mutate(play, go_wp = 99), .data$go_wp)
+
+  out <- suppressMessages(cfb4th::add_4th_probs(grouped))
+
+  testthat::expect_false(any(grepl("[.](x|y)$", names(out))))
+  testthat::expect_equal(out$go_wp, 0.2024)
+})
+
+test_that("a missing punt_wp where punting is an option warns", {
+  no_punt_surface <- function(df, season) {
+    out <- fake_surface(new.env())(df, season)
+    out$punt_wp <- NA_real_
+    out
+  }
+  testthat::local_mocked_bindings(cfbfastr_fourth_down = no_punt_surface, .package = "cfb4th")
+
+  # at the opponent's 40 the punt distribution applies
+  testthat::expect_warning(
+    suppressMessages(cfb4th::add_4th_probs(play)),
+    "punt_wp"
+  )
+  # inside the 31 it does not, so a missing punt_wp is expected
+  close <- dplyr::mutate(play, yards_to_goal = 20)
+  testthat::expect_no_warning(suppressMessages(cfb4th::add_4th_probs(close)))
 })
 
 test_that("plays the models could not score warn instead of returning silent NAs", {

@@ -53,7 +53,10 @@ sportsdataverse-data (`fd_model.ubj`, `wp_spread.ubj`, `ep_model.ubj`,
 the same ones cfbfastR and sportsdataverse-py score. cfbfastR (>= 3.1.0)
 downloads and caches them (`tools::R_user_dir("cfbfastR", "cache")`, a day's
 TTL; `tempdir()` under R CMD check). A refit published there reaches cfb4th
-with no cfb4th change.
+with no cfb4th change, but the TTL only governs the disk copy: a session that
+has already loaded a model keeps it until `cfb4th_clear_cache()` (or
+`cfbfastR::cfb_clear_model_cache()`) drops it or R restarts, and a new session
+reads the disk copy until it is a day old.
 
 - `cfbfastR:::.pbp_add_fourth_down()` is internal to cfbfastR. R CMD check
   accepts the `:::` because both packages have the same Maintainer — keep the

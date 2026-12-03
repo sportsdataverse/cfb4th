@@ -35,10 +35,12 @@
 #'   from [get_4th_plays()]), every row is scored as a 4th down.
 #'
 #' A play is left `NA` where 'cfbfastR' does not score it: with 30 seconds or
-#' fewer left in the half, at `yards_to_goal` 0 or 100, or without a pre-game
-#' line. `punt_wp` is `NA` inside the opponent's 31, where the punt
-#' distribution has no data, and `go_boost` then compares going for it with
-#' the field goal.
+#' fewer left in the game (`adj_TimeSecsRem`), at `yards_to_goal` 0 or 100, or
+#' without a pre-game line. `punt_wp` is `NA` inside the opponent's 31, where
+#' the punt distribution has no data, and `go_boost` then compares going for it
+#' with the field goal. A warning says so if nothing could be scored, or if
+#' `punt_wp` is missing where the punt distribution applies (both usually a
+#' failed model download).
 #'
 #' @param df A data frame of decisions to be computed for.
 #' @return The input data frame with the following columns added (any
@@ -97,24 +99,17 @@
 add_4th_probs <- function(df) {
 
   # recomputed, so a frame that already has them (cfbfastR play-by-play has an
-  # `fg_make_prob` of its own) gets them replaced rather than suffixed
+  # `fg_make_prob` of its own) gets them replaced rather than suffixed; a
+  # grouping on one of them would keep it, so the frame is ungrouped first
   original_df <- df %>%
+    dplyr::ungroup() %>%
     dplyr::select(-dplyr::any_of(prob_cols)) %>%
     dplyr::mutate(index = seq_len(dplyr::n()))
-
-  if (nrow(original_df) > 0) {
-    missing_cols <- setdiff(scoring_cols, names(original_df))
-    if (length(missing_cols) > 0) {
-      cli::cli_abort(c(
-        "{.arg df} is missing {length(missing_cols)} column{?s} the models need: {.field {missing_cols}}.",
-        "i" = "See {.help cfb4th::add_4th_probs} for the columns and their conventions."
-      ))
-    }
-  }
 
   modified_df <- original_df
   if (nrow(original_df) > 0 && !"type" %in% names(df)) {
     # message("type not found. Assuming an cfbfastR df and doing necessary cleaning . . .")
+    require_cols(original_df, filter_cols)
     modified_df <- original_df %>%
       dplyr::filter(.data$down == 4) %>%
       prepare_cfbfastr_data()
@@ -133,6 +128,8 @@ add_4th_probs <- function(df) {
     return(dplyr::select(original_df, -"index"))
   }
 
+  require_cols(modified_df, scoring_cols)
+
   # message("Performing final preparation . . .")
   df <- modified_df %>%
     prepare_df()
@@ -145,6 +142,23 @@ add_4th_probs <- function(df) {
     dplyr::left_join(probs, by = "index") %>%
     dplyr::select(-"index")
 
+}
+
+# the columns prepare_cfbfastr_data() filters a cfbfastR frame on
+filter_cols <- c(
+  "down", "adj_TimeSecsRem", "TimeSecsRem", "period", "pos_team", "spread",
+  "yards_to_goal"
+)
+
+require_cols <- function(df, cols) {
+  missing_cols <- setdiff(cols, names(df))
+  if (length(missing_cols) > 0) {
+    cli::cli_abort(c(
+      "{.arg df} is missing {length(missing_cols)} column{?s} needed to score it: {.field {missing_cols}}.",
+      "i" = "See {.help cfb4th::add_4th_probs} for the columns and their conventions."
+    ))
+  }
+  invisible(df)
 }
 
 

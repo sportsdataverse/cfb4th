@@ -43,7 +43,7 @@ test_that("add_4th_probs() matches cfbfastR's fourth-down surface on real plays"
   theirs$fg_make_prob <- theirs$fourth_down_fg_make_prob
 
   # the scorable plays: 293 of the 302 (the rest are at yards_to_goal 0 or in
-  # the last 30 seconds of a half)
+  # the last 30 seconds of the game)
   expect_equal(sum(!is.na(ours$go_wp)), 293)
   for (col in cfb4th:::prob_cols) {
     expect_identical(is.na(ours[[col]]), is.na(theirs[[col]]), label = col)

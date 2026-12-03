@@ -38,15 +38,15 @@ jobs:
       - uses: r-lib/actions/setup-r@v2
         with:
           use-public-rspm: true
+          # cfbfastR >= 3.1.0 is not on CRAN yet. setup-r-dependencies installs it
+          # from GitHub (Config/Needs/coverage), but its pandoc check resolves the
+          # dependencies without that field and needs the r-universe build
+          extra-repositories: https://sportsdataverse.r-universe.dev
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         env:
           GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
         with:
-          # cfbfastR >= 3.1.0 is not on CRAN yet: the action's pandoc check
-          # resolves the dependencies without Config/Needs/coverage, so it needs
-          # the r-universe build to find one
-          extra-repositories: https://sportsdataverse.r-universe.dev
           extra-packages: any::covr, any::xml2
           needs: coverage
 
