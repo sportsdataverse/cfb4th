@@ -44,9 +44,14 @@ are downloaded the first time they are needed and cached by 'cfbfastR'; see
 
 \code{df} needs the columns \code{home}, \code{pos_team}, \code{spread}, \code{over_under}, \code{period},
 \code{TimeSecsRem}, \code{adj_TimeSecsRem}, \code{down}, \code{distance}, \code{yards_to_goal},
-\code{pos_score_diff_start}, \code{pos_team_timeouts_rem_before} and
-\code{def_pos_team_timeouts_rem_before}, and should have \code{season}.
+\code{pos_score_diff_start}, \code{pos_team_receives_2H_kickoff},
+\code{pos_team_timeouts_rem_before} and \code{def_pos_team_timeouts_rem_before}, and
+should have \code{season}.
 \itemize{
+\item \code{pos_team_receives_2H_kickoff} is \code{1} when the team with the ball receives
+the second-half kickoff and \code{0} otherwise (\code{\link[=get_4th_plays]{get_4th_plays()}} builds it).
+'cfbfastR' reads it for first-half plays and leaves the decision columns
+\code{NA} without it.
 \item \code{spread} is the home team's line in the CFBD convention: negative when the
 home team is favoured (\code{-7} is the home team giving seven points).
 \code{over_under} is the game total.
