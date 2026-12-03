@@ -27,6 +27,7 @@ A table showing the probabilities associated with each possible choice.
 play <-
   tibble::tibble(
     # Game Info
+    season = 2024,
     home = "Utah",
     away = "BYU",
     pos_team = "Utah",
@@ -50,8 +51,8 @@ play <-
 
   )
 
-# the fourth-down and win-probability models are downloaded the first time
-# they are needed; try() keeps the example from failing without network
+# the models are downloaded the first time they are needed; try() keeps
+# the example from failing without network
 try({
   probs <- cfb4th::add_4th_probs(play)
   cfb4th::make_table_data(probs)
@@ -60,8 +61,8 @@ try({
 #> # A tibble: 3 × 5
 #>   choice             choice_prob success_prob fail_wp success_wp
 #>   <chr>                    <dbl>        <dbl>   <dbl>      <dbl>
-#> 1 Go for it                 86.5         49.4    81.2       92.0
-#> 2 Punt                      85.1         NA      NA         NA  
-#> 3 Field goal attempt        84.4         30.4    81.4       91.3
+#> 1 Go for it                 87.4         52.0    81.3       93.1
+#> 2 Punt                      86.9         NA      NA         NA  
+#> 3 Field goal attempt        84.9         38.7    81.2       90.6
 # }
 ```

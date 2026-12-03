@@ -37,7 +37,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">cfb4th</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -191,12 +191,15 @@ like:</p>
 fed to <code>cfb4th</code> in order to compute 4th down decision
 recommendations. The main function on user-input data is
 <code><a href="../reference/add_4th_probs.html">add_4th_probs()</a></code>.</p>
-<p>Teams are included to help the model easily track the
-simulations.</p>
+<p>Teams are included to help the model easily track the simulations.
+The <code>season</code> sets the rule era the fourth-down and field-goal
+models read, and <code>spread</code> is the home team’s line, negative
+when the home team is favoured.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">one_play</span> <span class="op">&lt;-</span></span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>      <span class="co"># Game Info</span></span>
+<span>      season <span class="op">=</span> <span class="fl">2024</span>,</span>
 <span>      home <span class="op">=</span> <span class="st">"Utah"</span>,</span>
 <span>      away <span class="op">=</span> <span class="st">"BYU"</span>,</span>
 <span>      pos_team <span class="op">=</span> <span class="st">"Utah"</span>,</span>
@@ -263,16 +266,16 @@ simulations.</p>
 <td align="left">Utah</td>
 <td align="right">4</td>
 <td align="right">40</td>
-<td align="right">1.4</td>
-<td align="right">0.49</td>
+<td align="right">0.58</td>
+<td align="right">0.52</td>
 <td align="right">0.81</td>
-<td align="right">0.92</td>
+<td align="right">0.93</td>
 <td align="right">0.87</td>
-<td align="right">0.3</td>
+<td align="right">0.39</td>
 <td align="right">0.81</td>
 <td align="right">0.91</td>
-<td align="right">0.84</td>
 <td align="right">0.85</td>
+<td align="right">0.87</td>
 </tr></tbody>
 </table>
 </div>
@@ -284,11 +287,12 @@ simulations.</p>
 recommendations for a play. This function only works with one play at a
 time since it makes a table using the results from the play.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">one_play</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<code class="sourceCode R"><span><span class="va">one_table</span> <span class="op">&lt;-</span> <span class="va">one_play</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu">cfb4th</span><span class="fu">::</span><span class="fu"><a href="../reference/add_4th_probs.html">add_4th_probs</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
-<span>  <span class="fu">cfb4th</span><span class="fu">::</span><span class="fu"><a href="../reference/make_table_data.html">make_table_data</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
-<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Computing probabilities for 1 plays. . .</span></span></code></pre></div>
+<span>  <span class="fu">cfb4th</span><span class="fu">::</span><span class="fu"><a href="../reference/make_table_data.html">make_table_data</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Computing probabilities for 1 plays. . .</span></span>
+<span><span class="va">one_table</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
 <th align="left">choice</th>
@@ -300,29 +304,39 @@ time since it makes a table using the results from the play.</p>
 <tbody>
 <tr class="odd">
 <td align="left">Go for it</td>
-<td align="right">86.5</td>
-<td align="right">49.4</td>
-<td align="right">81.2</td>
-<td align="right">92.0</td>
+<td align="right">87.4</td>
+<td align="right">52.0</td>
+<td align="right">81.3</td>
+<td align="right">93.1</td>
 </tr>
 <tr class="even">
 <td align="left">Punt</td>
-<td align="right">85.1</td>
+<td align="right">86.9</td>
 <td align="right">NA</td>
 <td align="right">NA</td>
 <td align="right">NA</td>
 </tr>
 <tr class="odd">
 <td align="left">Field goal attempt</td>
-<td align="right">84.4</td>
-<td align="right">30.4</td>
-<td align="right">81.4</td>
-<td align="right">91.3</td>
+<td align="right">84.9</td>
+<td align="right">38.7</td>
+<td align="right">81.2</td>
+<td align="right">90.6</td>
 </tr>
 </tbody>
 </table>
-<p>Looking at the table, the offense would be expected to have 86.5% win
-probability if they had gone for it and 85% if they punted.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># the sentence below quotes two of these; stop rather than print "NA%" if the</span></span>
+<span><span class="co"># play could not be scored (the models are downloaded on first use)</span></span>
+<span><span class="va">choice_wp</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">choice</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">wp</span> <span class="op">&lt;-</span> <span class="va">one_table</span><span class="op">$</span><span class="va">choice_prob</span><span class="op">[</span><span class="va">one_table</span><span class="op">$</span><span class="va">choice</span> <span class="op">==</span> <span class="va">choice</span><span class="op">]</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">wp</span><span class="op">)</span> <span class="op">!=</span> <span class="fl">1</span> <span class="op">||</span> <span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">wp</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="kw"><a href="https://rdrr.io/r/base/stop.html" class="external-link">stop</a></span><span class="op">(</span><span class="st">"The example play could not be scored; check the network connection."</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">wp</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p>Looking at the table, the offense would be expected to have 87.4% win
+probability if they had gone for it and 86.9% if they punted.</p>
 </div>
 <div class="section level3">
 <h3 id="getting-4th-down-plays-from-a-live-game">Getting 4th down plays from a live game<a class="anchor" aria-label="anchor" href="#getting-4th-down-plays-from-a-live-game"></a>
@@ -335,7 +349,7 @@ With thanks to the ESPN API, which can be accessed using
 ESPN game id and the home and away teams (a row of
 <code><a href="https://cfbfastR.sportsdataverse.org/reference/cfbd_game_info.html" class="external-link">cfbfastR::cfbd_game_info()</a></code> works too, given a CFBD API
 key).</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Utah at USC, 2019 week 4</span></span>
 <span><span class="va">game</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>game_id <span class="op">=</span> <span class="fl">401114220</span>, home_team <span class="op">=</span> <span class="st">"USC"</span>, away_team <span class="op">=</span> <span class="st">"Utah"</span>, week <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
 <span><span class="va">plays</span> <span class="op">&lt;-</span> <span class="fu">cfb4th</span><span class="fu">::</span><span class="fu"><a href="../reference/get_4th_plays.html">get_4th_plays</a></span><span class="op">(</span><span class="va">game</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
@@ -361,18 +375,18 @@ key).</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">Field goal attempt</td>
-<td align="right">7.6</td>
-<td align="right">72.3</td>
-<td align="right">2.2</td>
-<td align="right">9.7</td>
+<td align="left">Go for it</td>
+<td align="right">6.0</td>
+<td align="right">27.1</td>
+<td align="right">2.4</td>
+<td align="right">15.7</td>
 </tr>
 <tr class="even">
-<td align="left">Go for it</td>
-<td align="right">7.5</td>
-<td align="right">29.0</td>
-<td align="right">2.3</td>
-<td align="right">20.2</td>
+<td align="left">Field goal attempt</td>
+<td align="right">4.4</td>
+<td align="right">70.2</td>
+<td align="right">2.4</td>
+<td align="right">5.2</td>
 </tr>
 <tr class="odd">
 <td align="left">Punt</td>
@@ -424,12 +438,12 @@ key).</p>
 <p>To cite the <a href="https://cfb4th.sportsdataverse.org/"><strong><code>cfb4th</code></strong></a>
 R package in publications, use:</p>
 <p>BibTeX Citation</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode bibtex"><code class="sourceCode bibtex"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="va">@misc</span>{<span class="ot">cfb4th</span>,</span>
-<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  <span class="dt">author</span> = {Jared Lee and Ben Baldwin and Saiem Gilani},</span>
-<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>  <span class="dt">title</span> = {cfb4th: The SportsDataverse},</span>
-<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>  <span class="dt">url</span> = {https://cfb4th.sportsdataverse.org/},</span>
-<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>  <span class="dt">year</span> = {2026}</span>
-<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode bibtex"><code class="sourceCode bibtex"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="va">@misc</span>{<span class="ot">cfb4th</span>,</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>  <span class="dt">author</span> = {Jared Lee and Ben Baldwin and Saiem Gilani},</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>  <span class="dt">title</span> = {cfb4th: The SportsDataverse},</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>  <span class="dt">url</span> = {https://cfb4th.sportsdataverse.org/},</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>  <span class="dt">year</span> = {2026}</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>}</span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="related-sportsdataverse-packages">

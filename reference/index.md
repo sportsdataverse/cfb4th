@@ -6,7 +6,7 @@
   : Get 4th down decision probabilities
 
 - [`cfb4th_clear_cache()`](https://cfb4th.sportsdataverse.org/reference/cfb4th_clear_cache.md)
-  : Reset the cfb4th model cache
+  : Reset the model cache
 
 - [`get_4th_plays()`](https://cfb4th.sportsdataverse.org/reference/get_4th_plays.md)
   : Get 4th down plays from a game

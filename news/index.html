@@ -10,7 +10,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">cfb4th</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -90,6 +90,20 @@
       <small>Source: <a href="https://github.com/sportsdataverse/cfb4th/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.3.0" id="cfb4th-030">cfb4th 0.3.0<a class="anchor" aria-label="anchor" href="#cfb4th-030"></a></h2>
+<ul><li>
+<strong>The fourth-down decision now uses the shared SportsDataverse models.</strong> <code><a href="../reference/add_4th_probs.html">add_4th_probs()</a></code> (and so <code><a href="../reference/load_4th_pbp.html">load_4th_pbp()</a></code>) scores each option with the fourth-down surface of ‘cfbfastR’ (&gt;= 3.1.0): the fourth-down yards-gained model (<code>fd_model</code>, nine features including the rule era), the expected-points, spread-aware win-probability and field-goal models and the punt end-yardline distribution of the <code>cfb_model_artifacts</code> release of sportsdataverse-data – the models ‘cfbfastR’ and sportsdataverse-py score. A play gets the same <code>go_wp</code>, <code>fg_wp</code>, <code>punt_wp</code> and <code>go_boost</code> here as in ‘cfbfastR’ play-by-play; a parity test on 302 real 2023 fourth downs pins that. The numbers change from 0.2.0, whose own 2014-2020 fourth-down and win-probability models are retired.</li>
+<li>The <code>model_archive</code> downloads are retired: ‘cfbfastR’ downloads the shared models on first use and caches them under <code>tools::R_user_dir("cfbfastR", "cache")</code>, refreshing a cached copy once it is a day old. The legacy expected-points (<code>nnet</code>) and field-goal (<code>mgcv</code>) models and the punt table no longer ship in the package, which drops the <code>mgcv</code> and <code>nnet</code> dependencies and adds <code>arrow</code> (to read the punt distribution).</li>
+<li>
+<code><a href="../reference/add_4th_probs.html">add_4th_probs()</a></code> reads a <code>season</code> column: the fourth-down and field-goal models take the season’s rule era. A play without one is scored as a current-season game, with a warning. <code><a href="../reference/get_4th_plays.html">get_4th_plays()</a></code> now returns <code>season</code>.</li>
+<li>
+<code>spread</code> keeps its convention (the CFBD home line, negative when the home team is favoured). <code>pos_team_receives_2H_kickoff</code> and <code>half</code> are no longer read; ‘cfbfastR’ derives the kickoff flag itself.</li>
+<li>
+<code><a href="../reference/add_4th_probs.html">add_4th_probs()</a></code> names any of its required columns that are missing, warns instead of returning silent <code>NA</code>s when the models return nothing for a scorable play or <code>punt_wp</code> is missing where punting is an option (usually a failed download), and replaces decision columns the input already has (grouped or not) rather than suffixing them.</li>
+<li>
+<code><a href="../reference/cfb4th_clear_cache.html">cfb4th_clear_cache()</a></code> clears the ‘cfbfastR’ model cache (<code><a href="https://cfbfastR.sportsdataverse.org/reference/cfb_clear_model_cache.html" class="external-link">cfbfastR::cfb_clear_model_cache()</a></code>) and removes the folder cfb4th 0.2.0 cached its models in. Its <code>type</code> argument is deprecated: it is ignored, with a warning, and everything is cleared. The <code>cfb4th.force_cache</code> option is no longer used.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0" id="cfb4th-020">cfb4th 0.2.0<a class="anchor" aria-label="anchor" href="#cfb4th-020"></a></h2>
 <ul><li>First CRAN release.</li>

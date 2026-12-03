@@ -58,13 +58,17 @@ fed to `cfb4th` in order to compute 4th down decision recommendations.
 The main function on user-input data is
 [`add_4th_probs()`](https://cfb4th.sportsdataverse.org/reference/add_4th_probs.md).
 
-Teams are included to help the model easily track the simulations.
+Teams are included to help the model easily track the simulations. The
+`season` sets the rule era the fourth-down and field-goal models read,
+and `spread` is the home team’s line, negative when the home team is
+favoured.
 
 ``` r
 
 one_play <-
   tibble::tibble(
       # Game Info
+      season = 2024,
       home = "Utah",
       away = "BYU",
       pos_team = "Utah",
@@ -100,7 +104,7 @@ one_play %>%
 
 | pos_team | distance | yards_to_goal | go_boost | first_down_prob | wp_fail | wp_succeed | go_wp | fg_make_prob | miss_fg_wp | make_fg_wp | fg_wp | punt_wp |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Utah | 4 | 40 | 1.4 | 0.49 | 0.81 | 0.92 | 0.87 | 0.3 | 0.81 | 0.91 | 0.84 | 0.85 |
+| Utah | 4 | 40 | 0.58 | 0.52 | 0.81 | 0.93 | 0.87 | 0.39 | 0.81 | 0.91 | 0.85 | 0.87 |
 
 ### Make a summary table
 
@@ -112,21 +116,35 @@ the results from the play.
 
 ``` r
 
-one_play %>%
+one_table <- one_play %>%
   cfb4th::add_4th_probs() %>%
-  cfb4th::make_table_data() %>%
-  knitr::kable(digits = 1)
+  cfb4th::make_table_data()
 #> Computing probabilities for 1 plays. . .
+one_table %>%
+  knitr::kable(digits = 1)
 ```
 
 | choice             | choice_prob | success_prob | fail_wp | success_wp |
 |:-------------------|------------:|-------------:|--------:|-----------:|
-| Go for it          |        86.5 |         49.4 |    81.2 |       92.0 |
-| Punt               |        85.1 |           NA |      NA |         NA |
-| Field goal attempt |        84.4 |         30.4 |    81.4 |       91.3 |
+| Go for it          |        87.4 |         52.0 |    81.3 |       93.1 |
+| Punt               |        86.9 |           NA |      NA |         NA |
+| Field goal attempt |        84.9 |         38.7 |    81.2 |       90.6 |
 
-Looking at the table, the offense would be expected to have 86.5% win
-probability if they had gone for it and 85% if they punted.
+``` r
+
+# the sentence below quotes two of these; stop rather than print "NA%" if the
+# play could not be scored (the models are downloaded on first use)
+choice_wp <- function(choice) {
+  wp <- one_table$choice_prob[one_table$choice == choice]
+  if (length(wp) != 1 || is.na(wp)) {
+    stop("The example play could not be scored; check the network connection.")
+  }
+  round(wp, 1)
+}
+```
+
+Looking at the table, the offense would be expected to have 87.4% win
+probability if they had gone for it and 86.9% if they punted.
 
 ### Getting 4th down plays from a live game
 
@@ -162,8 +180,8 @@ plays %>%
 
 | choice             | choice_prob | success_prob | fail_wp | success_wp |
 |:-------------------|------------:|-------------:|--------:|-----------:|
-| Field goal attempt |         7.6 |         72.3 |     2.2 |        9.7 |
-| Go for it          |         7.5 |         29.0 |     2.3 |       20.2 |
+| Go for it          |         6.0 |         27.1 |     2.4 |       15.7 |
+| Field goal attempt |         4.4 |         70.2 |     2.4 |        5.2 |
 | Punt               |          NA |           NA |      NA |         NA |
 
 ## **Our Authors**

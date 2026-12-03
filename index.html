@@ -39,7 +39,7 @@
 
     <a class="navbar-brand me-2" href="index.html">cfb4th</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -151,7 +151,7 @@
 <span><span class="co"># or, with remotes:</span></span>
 <span><span class="co"># if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")</span></span>
 <span><span class="co"># remotes::install_github("sportsdataverse/cfb4th")</span></span></code></pre></div>
-<p>The two <code>xgboost</code> models (fourth-down conversion and win probability) are not bundled with the package: each is downloaded the first time it is needed and cached under <code>tools::R_user_dir("cfb4th", "cache")</code>, so the first call to <code><a href="reference/add_4th_probs.html">add_4th_probs()</a></code> needs network access. Clear the cache to force a fresh download with <code><a href="reference/cfb4th_clear_cache.html">cfb4th_clear_cache()</a></code>.</p>
+<p>The models are the shared SportsDataverse college-football models, the same ones <code>cfbfastR</code> and sportsdataverse-py score: <code><a href="reference/add_4th_probs.html">add_4th_probs()</a></code> runs the fourth-down decision surface of <a href="https://cfbfastR.sportsdataverse.org/" class="external-link"><strong><code>cfbfastR</code></strong></a>, which downloads the models from the <a href="https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_model_artifacts" class="external-link"><code>cfb_model_artifacts</code></a> release of sportsdataverse-data the first time they are needed and caches them, so the first call to <code><a href="reference/add_4th_probs.html">add_4th_probs()</a></code> needs network access. Clear the cache to force a fresh download with <code><a href="reference/cfb4th_clear_cache.html">cfb4th_clear_cache()</a></code>.</p>
 </div>
 <div class="section level2">
 <h2 id="quick-start">
@@ -174,9 +174,12 @@
 <strong>Features</strong><a class="anchor" aria-label="anchor" href="#features"></a>
 </h2>
 <ul>
-<li>The <strong>go for it</strong> model gives probabilities for possibilities of yards gained and includes the possibility of earning a first down via defensive penalty</li>
-<li>The <strong>punt</strong> model includes the possibility for getting blocked, returned for a touchdown, or fumbled on the return</li>
-<li>The <strong>field goal</strong> model is a simple model of field goal % by distance and roof type</li>
+<li>
+<strong>Go for it</strong> scores the fourth-down model’s distribution of yards gained (from a ten-yard loss to a 65-yard gain, given the down, distance, field position, the offense’s spread and implied total, and the season’s rule era): the game state after every outcome – a first down, a touchdown or a turnover on downs – is scored for win probability, and the results are weighted by each outcome’s probability</li>
+<li>
+<strong>Punt</strong> averages the win probability over an empirical distribution of where punts from that spot end up, return touchdowns included</li>
+<li>
+<strong>Field goal</strong> blends the win probabilities after a make and after a miss by the field-goal model’s make probability for the distance and era, which is zero beyond a 59-yard try and shaded down from about 52 yards</li>
 </ul>
 </div>
 <div class="section level2">
@@ -185,9 +188,12 @@
 </h2>
 <p>There are some edge cases that are not accounted for. These should only make a marginal difference to the recommendations as they are largely edge cases (e.g. the possibility for a field goal to be blocked and returned).</p>
 <ul>
-<li>The <strong>go for it</strong> model does not allow for the possibility of a turnover return. However, long returns are extremely rare: For example, in 2018 and 2019 in the NFL there were only four defensive touchdowns on plays where teams went for fourth downs out of 1,236 plays, and all of these happened when the game was well in hand for the other team. Additionally, it assumes that a touchdown is worth 7 points and doesn’t account for go-for-2 situations (Future Work)</li>
-<li>The <strong>punt</strong> model doesn’t account for the punter or returner, ignores penalties on returns and ignores the potential for blocked punts to be returned for touchdowns</li>
-<li>The <strong>field goal</strong> model doesn’t account for who the kicker is, what the weather is (only relevant for outdoor games), or the possibility of a kick being blocked and returned for a touchdown</li>
+<li>
+<strong>Go for it</strong> does not allow for a turnover return. Long returns are extremely rare: in 2018 and 2019 in the NFL there were only four defensive touchdowns on plays where teams went for fourth downs out of 1,236 plays, and all of these happened when the game was well in hand for the other team. A touchdown counts six points before the kickoff; the extra point or two-point try is not modeled</li>
+<li>
+<strong>Punt</strong> doesn’t account for the punter or returner and ignores penalties on returns, and it is not scored inside the opponent’s 31, where the punt distribution has no data</li>
+<li>
+<strong>Field goal</strong> doesn’t account for who the kicker is, what the weather is (only relevant for outdoor games), or the possibility of a kick being blocked and returned for a touchdown</li>
 </ul>
 </div>
 <div class="section level2">
@@ -222,7 +228,7 @@
 </h2>
 <ul>
 <li>
-<a href="https://cfbfastR.sportsdataverse.org/" class="external-link"><strong><code>cfbfastR</code></strong></a> — the college football play-by-play the <code>cfb4th</code> models are fitted on and that <code><a href="reference/load_4th_pbp.html">load_4th_pbp()</a></code> reads.</li>
+<a href="https://cfbfastR.sportsdataverse.org/" class="external-link"><strong><code>cfbfastR</code></strong></a> — the college football play-by-play <code><a href="reference/load_4th_pbp.html">load_4th_pbp()</a></code> reads, and the fourth-down decision surface <code><a href="reference/add_4th_probs.html">add_4th_probs()</a></code> runs.</li>
 <li>
 <a href="https://cfbseedR.sportsdataverse.org/" class="external-link"><strong><code>cfbseedR</code></strong></a> — simulate college football seasons, conference standings and the College Football Playoff.</li>
 <li>

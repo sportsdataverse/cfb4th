@@ -35,10 +35,15 @@ pak::pak("sportsdataverse/cfb4th")
 # remotes::install_github("sportsdataverse/cfb4th")
 ```
 
-The two `xgboost` models (fourth-down conversion and win probability)
-are not bundled with the package: each is downloaded the first time it
-is needed and cached under `tools::R_user_dir("cfb4th", "cache")`, so
-the first call to
+The models are the shared SportsDataverse college-football models, the
+same ones `cfbfastR` and sportsdataverse-py score:
+[`add_4th_probs()`](https://cfb4th.sportsdataverse.org/reference/add_4th_probs.md)
+runs the fourth-down decision surface of
+[**`cfbfastR`**](https://cfbfastR.sportsdataverse.org/), which downloads
+the models from the
+[`cfb_model_artifacts`](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_model_artifacts)
+release of sportsdataverse-data the first time they are needed and
+caches them, so the first call to
 [`add_4th_probs()`](https://cfb4th.sportsdataverse.org/reference/add_4th_probs.md)
 needs network access. Clear the cache to force a fresh download with
 [`cfb4th_clear_cache()`](https://cfb4th.sportsdataverse.org/reference/cfb4th_clear_cache.md).
@@ -64,13 +69,19 @@ through both workflows.
 
 ## **Features**
 
-- The **go for it** model gives probabilities for possibilities of yards
-  gained and includes the possibility of earning a first down via
-  defensive penalty
-- The **punt** model includes the possibility for getting blocked,
-  returned for a touchdown, or fumbled on the return
-- The **field goal** model is a simple model of field goal % by distance
-  and roof type
+- **Go for it** scores the fourth-down model’s distribution of yards
+  gained (from a ten-yard loss to a 65-yard gain, given the down,
+  distance, field position, the offense’s spread and implied total, and
+  the season’s rule era): the game state after every outcome – a first
+  down, a touchdown or a turnover on downs – is scored for win
+  probability, and the results are weighted by each outcome’s
+  probability
+- **Punt** averages the win probability over an empirical distribution
+  of where punts from that spot end up, return touchdowns included
+- **Field goal** blends the win probabilities after a make and after a
+  miss by the field-goal model’s make probability for the distance and
+  era, which is zero beyond a 59-yard try and shaded down from about 52
+  yards
 
 ## **Current limitations**
 
@@ -79,19 +90,18 @@ make a marginal difference to the recommendations as they are largely
 edge cases (e.g. the possibility for a field goal to be blocked and
 returned).
 
-- The **go for it** model does not allow for the possibility of a
-  turnover return. However, long returns are extremely rare: For
-  example, in 2018 and 2019 in the NFL there were only four defensive
-  touchdowns on plays where teams went for fourth downs out of 1,236
-  plays, and all of these happened when the game was well in hand for
-  the other team. Additionally, it assumes that a touchdown is worth 7
-  points and doesn’t account for go-for-2 situations (Future Work)
-- The **punt** model doesn’t account for the punter or returner, ignores
-  penalties on returns and ignores the potential for blocked punts to be
-  returned for touchdowns
-- The **field goal** model doesn’t account for who the kicker is, what
-  the weather is (only relevant for outdoor games), or the possibility
-  of a kick being blocked and returned for a touchdown
+- **Go for it** does not allow for a turnover return. Long returns are
+  extremely rare: in 2018 and 2019 in the NFL there were only four
+  defensive touchdowns on plays where teams went for fourth downs out of
+  1,236 plays, and all of these happened when the game was well in hand
+  for the other team. A touchdown counts six points before the kickoff;
+  the extra point or two-point try is not modeled
+- **Punt** doesn’t account for the punter or returner and ignores
+  penalties on returns, and it is not scored inside the opponent’s 31,
+  where the punt distribution has no data
+- **Field goal** doesn’t account for who the kicker is, what the weather
+  is (only relevant for outdoor games), or the possibility of a kick
+  being blocked and returned for a touchdown
 
 ## **Get Started**
 
@@ -119,9 +129,11 @@ article](https://cfb4th.sportsdataverse.org/articles/cfb4th.html).
 ## **Companion packages**
 
 - [**`cfbfastR`**](https://cfbfastR.sportsdataverse.org/) — the college
-  football play-by-play the `cfb4th` models are fitted on and that
+  football play-by-play
   [`load_4th_pbp()`](https://cfb4th.sportsdataverse.org/reference/load_4th_pbp.md)
-  reads.
+  reads, and the fourth-down decision surface
+  [`add_4th_probs()`](https://cfb4th.sportsdataverse.org/reference/add_4th_probs.md)
+  runs.
 - [**`cfbseedR`**](https://cfbseedR.sportsdataverse.org/) — simulate
   college football seasons, conference standings and the College
   Football Playoff.
