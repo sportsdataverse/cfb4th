@@ -2,13 +2,16 @@
 
 ## cfb4th 0.3.0
 
+- First CRAN release.
 - **The fourth-down decision now uses the shared SportsDataverse
   models.**
   [`add_4th_probs()`](https://cfb4th.sportsdataverse.org/reference/add_4th_probs.md)
   (and so
   [`load_4th_pbp()`](https://cfb4th.sportsdataverse.org/reference/load_4th_pbp.md))
   scores each option with the fourth-down surface of ‘cfbfastR’ (\>=
-  3.1.0): the fourth-down yards-gained model (`fd_model`, nine features
+  3.1.0),
+  [`cfbfastR::cfb_fourth_down_decisions()`](https://cfbfastR.sportsdataverse.org/reference/cfb_fourth_down_decisions.html):
+  the fourth-down yards-gained model (`fd_model`, nine features
   including the rule era), the expected-points, spread-aware
   win-probability and field-goal models and the punt end-yardline
   distribution of the `cfb_model_artifacts` release of
@@ -31,7 +34,7 @@
   [`get_4th_plays()`](https://cfb4th.sportsdataverse.org/reference/get_4th_plays.md)
   now returns `season`.
 - `spread` keeps its convention (the CFBD home line, negative when the
-  home team is favoured). `half` is no longer read.
+  home team is favored). `half` is no longer read.
   `pos_team_receives_2H_kickoff` is still required: ‘cfbfastR’ reads it
   for the second-half win probability and leaves the decision columns
   `NA` without it.
@@ -50,7 +53,7 @@
 
 ## cfb4th 0.2.0
 
-- First CRAN release.
+- Prepared for CRAN but not submitted; 0.3.0 is the first CRAN release.
 - [`load_4th_pbp()`](https://cfb4th.sportsdataverse.org/reference/load_4th_pbp.md)
   ranks the betting-line providers CFBD now serves (Bovada, then
   DraftKings, then ESPN Bet), so a game without a Bovada line gets a

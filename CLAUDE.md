@@ -32,7 +32,7 @@ pkgdown::build_site()                # build docs site locally
 
 ## Architecture
 
-Public surface is **4 exported functions** (`NAMESPACE`), all driven by
+Public surface is **5 exported functions** (`NAMESPACE`), all driven by
 [`add_4th_probs()`](https://cfb4th.sportsdataverse.org/reference/add_4th_probs.md):
 
 | Function | File | Role |
@@ -41,6 +41,7 @@ Public surface is **4 exported functions** (`NAMESPACE`), all driven by
 | `get_4th_plays(df)` | `R/get_game_data.R` | Pulls/builds the per-play game-state frame consumable by [`add_4th_probs()`](https://cfb4th.sportsdataverse.org/reference/add_4th_probs.md). |
 | `load_4th_pbp(seasons)` | `R/wrappers.R` | Season loader: [`cfbfastR::load_cfb_pbp()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_pbp.html) + `cfbd_betting_lines()` spread/OU join → [`add_4th_probs()`](https://cfb4th.sportsdataverse.org/reference/add_4th_probs.md). **Seasons must be \>= 2014** (errors otherwise). |
 | `make_table_data(df)` | `R/table_functions.R` | Formats one [`add_4th_probs()`](https://cfb4th.sportsdataverse.org/reference/add_4th_probs.md) play into `gt`-ready table data. |
+| `cfb4th_clear_cache(type)` | `R/cache.R` | Clears cfbfastR’s model cache and the folder cfb4th 0.2.0 cached its models in. |
 
 **Pipeline** (`add_4th_probs` in `R/wrappers.R`):
 `prepare_cfbfastr_data()` (when `type` is absent, filters `down == 4`
@@ -48,9 +49,9 @@ and the scorable plays) → `prepare_df()` (`R/helpers.R`: fills a missing
 `season`, sets `down = 4`, resets negative timeouts) →
 `score_fourth_downs()` (`R/decision_functions.R`), which hands each
 season’s plays to `cfbfastr_fourth_down()` →
-`cfbfastR:::.pbp_add_fourth_down()`. cfb4th has no scoring engine of its
-own since 0.3.0: the go / FG / punt state transitions, EP / WP scoring
-and kneel-out clamps are cfbfastR’s.
+[`cfbfastR::cfb_fourth_down_decisions()`](https://cfbfastR.sportsdataverse.org/reference/cfb_fourth_down_decisions.html).
+cfb4th has no scoring engine of its own since 0.3.0: the go / FG / punt
+state transitions, EP / WP scoring and kneel-out clamps are cfbfastR’s.
 
 ## Models (cfbfastR’s shared models — the key gotcha)
 
@@ -71,17 +72,19 @@ model keeps it until
 drops it or R restarts, and a new session reads the disk copy until it
 is a day old.
 
-- `cfbfastR:::.pbp_add_fourth_down()` is internal to cfbfastR. R CMD
-  check accepts the `:::` because both packages have the same Maintainer
-  — keep the `Authors@R` `cre` entries identical.
-  `tests/testthat/test-parity-cfbfastr.R` pins the contract on 302 real
-  2023 plays (exact match).
+- [`cfbfastR::cfb_fourth_down_decisions()`](https://cfbfastR.sportsdataverse.org/reference/cfb_fourth_down_decisions.html)
+  (exported in cfbfastR 3.1.0) is a thin wrapper over cfbfastR’s
+  internal `.pbp_add_fourth_down()`. Never call the internal with `:::`
+  from `R/`: CRAN policy forbids it even with the same Maintainer. Tests
+  may call cfbfastR internals (`.wp_pos_team_spread()`) only under
+  `skip_on_cran()`. `tests/testthat/test-parity-cfbfastr.R` pins the
+  contract on 302 real 2023 plays (exact match).
 - `fd_model` and `fg_model` take a one-hot rule era from `season` (cuts
   2006 / 2013 / 2020); cfbfastR takes the season as a scalar, so plays
   are scored season by season. A missing `season` warns and scores the
   current year.
-- `spread` is the CFBD home line (negative = home favoured); cfbfastR
-  turns it into the possession team’s spread (positive = favoured) and
+- `spread` is the CFBD home line (negative = home favored); cfbfastR
+  turns it into the possession team’s spread (positive = favored) and
   implied total.
 - cfbfastR returns `fourth_down_fg_make_prob`; cfb4th renames it
   `fg_make_prob`.

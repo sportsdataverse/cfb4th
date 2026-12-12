@@ -91,7 +91,7 @@ and should have `season`.
   decision columns `NA` without it.
 
 - `spread` is the home team's line in the CFBD convention: negative when
-  the home team is favoured (`-7` is the home team giving seven points).
+  the home team is favored (`-7` is the home team giving seven points).
   `over_under` is the game total.
 
 - `season` sets the rule era the fourth-down and field-goal models read
@@ -116,7 +116,7 @@ applies (both usually a failed model download).
 ## Examples
 
 ``` r
-# \donttest{
+if (FALSE) { # interactive()
  play <-
   tibble::tibble(
     # Game Info
@@ -147,18 +147,5 @@ applies (both usually a failed model download).
  # the models are downloaded the first time they are needed; try() keeps
  # the example from failing without network
  try(cfb4th::add_4th_probs(play))
-#> Computing probabilities for 1 plays. . .
-#> # A tibble: 1 × 28
-#>   season home  away  pos_team def_pos_team spread over_under  half period
-#>    <dbl> <chr> <chr> <chr>    <chr>         <dbl>      <dbl> <dbl>  <dbl>
-#> 1   2024 Utah  BYU   Utah     BYU              -7         55     2      3
-#> # ℹ 19 more variables: TimeSecsRem <dbl>, adj_TimeSecsRem <dbl>, down <dbl>,
-#> #   distance <dbl>, yards_to_goal <dbl>, pos_score_diff_start <dbl>,
-#> #   pos_team_receives_2H_kickoff <dbl>, pos_team_timeouts_rem_before <dbl>,
-#> #   def_pos_team_timeouts_rem_before <dbl>, go_boost <dbl>,
-#> #   first_down_prob <dbl>, wp_fail <dbl>, wp_succeed <dbl>, go_wp <dbl>,
-#> #   fg_make_prob <dbl>, miss_fg_wp <dbl>, make_fg_wp <dbl>, fg_wp <dbl>,
-#> #   punt_wp <dbl>
-
-# }
+}
 ```

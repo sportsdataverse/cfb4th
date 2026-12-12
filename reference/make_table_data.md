@@ -23,7 +23,7 @@ A table showing the probabilities associated with each possible choice.
 ## Examples
 
 ``` r
-# \donttest{
+if (FALSE) { # interactive()
 play <-
   tibble::tibble(
     # Game Info
@@ -57,12 +57,5 @@ try({
   probs <- cfb4th::add_4th_probs(play)
   cfb4th::make_table_data(probs)
 })
-#> Computing probabilities for 1 plays. . .
-#> # A tibble: 3 × 5
-#>   choice             choice_prob success_prob fail_wp success_wp
-#>   <chr>                    <dbl>        <dbl>   <dbl>      <dbl>
-#> 1 Go for it                 84.7         51.8    78.3       90.7
-#> 2 Punt                      83.7         NA      NA         NA  
-#> 3 Field goal attempt        82.4         38.7    78.3       88.8
-# }
+}
 ```

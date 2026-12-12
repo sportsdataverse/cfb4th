@@ -61,7 +61,7 @@ The main function on user-input data is
 Teams are included to help the model easily track the simulations. The
 `season` sets the rule era the fourth-down and field-goal models read,
 and `spread` is the home team’s line, negative when the home team is
-favoured.
+favored.
 
 ``` r
 
