@@ -6,7 +6,7 @@
 # directory's README for how the plays were drawn from the 2023 play-by-play).
 # Converted to cfb4th's input columns:
 #   * `spread` = -homeTeamSpread (cfb4th and cfbfastR take the CFBD home line,
-#     negative when the home team is favoured; ESPN's homeTeamSpread is the
+#     negative when the home team is favored; ESPN's homeTeamSpread is the
 #     opposite), `over_under` = overUnder;
 #   * `home` / `away` / `pos_team` are labels built from game_id and
 #     start.is_home, which is all the models read of the teams;
@@ -22,10 +22,12 @@ slice_plays <- function() {
 }
 
 test_that("the fixture's spread converts to sdv-py's possession-team spread", {
+  # reaches into a cfbfastR internal, so it stays off CRAN
+  skip_on_cran()
   plays <- slice_plays()
   expect_equal(nrow(plays), 302)
   expect_true(all(plays$down == 4))
-  # cfbfastR's possession-team spread is positive when the offence is favoured
+  # cfbfastR's possession-team spread is positive when the offense is favored
   expect_equal(
     cfbfastR:::.wp_pos_team_spread(plays),
     plays$sdvpy_pos_team_spread
@@ -38,7 +40,8 @@ test_that("add_4th_probs() matches cfbfastR's fourth-down surface on real plays"
 
   plays <- slice_plays()
   ours <- suppressMessages(cfb4th::add_4th_probs(plays))
-  # cfbfastR's own play-by-play entry point, given the same plays
+  # cfbfastR's exported surface, given the same plays: this pins cfb4th's own
+  # glue (preparation, the season split and the column renames)
   theirs <- cfbfastR::cfb_fourth_down_decisions(plays, season = 2023)
   theirs$fg_make_prob <- theirs$fourth_down_fg_make_prob
 
@@ -59,7 +62,7 @@ test_that("first_down_prob matches cfbfastR's exported fourth-down calculator", 
   ours <- suppressMessages(cfb4th::add_4th_probs(plays))
   # calculate_fourth_down() takes the model's own inputs, built here from the
   # fixture independently of cfb4th: the possession team's spread (positive
-  # when favoured) and its implied total
+  # when favored) and its implied total
   home <- plays$pos_team == plays$home
   home_line <- -plays$spread
   calc <- cfbfastR::calculate_fourth_down(

@@ -40,7 +40,7 @@ Public surface is **4 exported functions** (`NAMESPACE`), all driven by `add_4th
 `prepare_df()` (`R/helpers.R`: fills a missing `season`, sets `down = 4`, resets
 negative timeouts) → `score_fourth_downs()` (`R/decision_functions.R`), which
 hands each season's plays to `cfbfastr_fourth_down()` →
-`cfbfastR:::.pbp_add_fourth_down()`. cfb4th has no scoring engine of its own
+`cfbfastR::cfb_fourth_down_decisions()`. cfb4th has no scoring engine of its own
 since 0.3.0: the go / FG / punt state transitions, EP / WP scoring and kneel-out
 clamps are cfbfastR's.
 
@@ -58,15 +58,16 @@ has already loaded a model keeps it until `cfb4th_clear_cache()` (or
 `cfbfastR::cfb_clear_model_cache()`) drops it or R restarts, and a new session
 reads the disk copy until it is a day old.
 
-- `cfbfastR:::.pbp_add_fourth_down()` is internal to cfbfastR. R CMD check
-  accepts the `:::` because both packages have the same Maintainer — keep the
-  `Authors@R` `cre` entries identical. `tests/testthat/test-parity-cfbfastr.R`
+- `cfbfastR::cfb_fourth_down_decisions()` (exported in cfbfastR 3.1.0) is a
+  thin wrapper over cfbfastR's internal `.pbp_add_fourth_down()`. Never call
+  the internal with `:::` from `R/`: CRAN policy forbids it even with the same
+  Maintainer. Tests may (`.wp_pos_team_spread()`), under `skip_on_cran()`. `tests/testthat/test-parity-cfbfastr.R`
   pins the contract on 302 real 2023 plays (exact match).
 - `fd_model` and `fg_model` take a one-hot rule era from `season` (cuts
   2006 / 2013 / 2020); cfbfastR takes the season as a scalar, so plays are
   scored season by season. A missing `season` warns and scores the current year.
-- `spread` is the CFBD home line (negative = home favoured); cfbfastR turns it
-  into the possession team's spread (positive = favoured) and implied total.
+- `spread` is the CFBD home line (negative = home favored); cfbfastR turns it
+  into the possession team's spread (positive = favored) and implied total.
 - cfbfastR returns `fourth_down_fg_make_prob`; cfb4th renames it `fg_make_prob`.
 - `xgboost` and `arrow` are Imports (via `importFrom`) though cfb4th calls
   neither: cfbfastR only Suggests them, and without `arrow` `punt_wp` is `NA`.
