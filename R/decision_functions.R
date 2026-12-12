@@ -21,10 +21,9 @@ NULL
 # same play in cfbfastR's play-by-play get the same numbers, and a fix or a
 # refit lands in both at once.
 #
-# cfbfastR keeps the surface internal (`.pbp_add_fourth_down()`), so it is
-# reached with `:::`. Both packages have the same maintainer, which is the case
-# R CMD check accepts for `:::` into another package; the cfbfastR version floor
-# in DESCRIPTION and the parity test in tests/testthat pin the contract.
+# cfbfastR exports the surface as `cfb_fourth_down_decisions()` (3.1.0); the
+# cfbfastR version floor in DESCRIPTION and the parity test in tests/testthat
+# pin the contract.
 #
 # xgboost and arrow are imported above although cfb4th calls neither: cfbfastR
 # scores the models with xgboost and reads the punt distribution with arrow,
@@ -48,7 +47,7 @@ scoring_cols <- c(
 # cfbfastR's fourth-down surface, for one season of plays. A separate function
 # so tests can mock it.
 cfbfastr_fourth_down <- function(df, season) {
-  cfbfastR:::.pbp_add_fourth_down(df, season = season)
+  cfbfastR::cfb_fourth_down_decisions(df, season = season)
 }
 
 # Score prepared plays (prepare_df()) and return the prob_cols, one row per

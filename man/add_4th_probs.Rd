@@ -53,7 +53,7 @@ the second-half kickoff and \code{0} otherwise (\code{\link[=get_4th_plays]{get_
 'cfbfastR' reads it for first-half plays and leaves the decision columns
 \code{NA} without it.
 \item \code{spread} is the home team's line in the CFBD convention: negative when the
-home team is favoured (\code{-7} is the home team giving seven points).
+home team is favored (\code{-7} is the home team giving seven points).
 \code{over_under} is the game total.
 \item \code{season} sets the rule era the fourth-down and field-goal models read
 (seasons through 2006, 2007-2013, 2014-2020, and 2021 on). A play without
@@ -73,7 +73,7 @@ with the field goal. A warning says so if nothing could be scored, or if
 failed model download).
 }
 \examples{
-\donttest{
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
  play <-
   tibble::tibble(
     # Game Info
@@ -104,6 +104,5 @@ failed model download).
  # the models are downloaded the first time they are needed; try() keeps
  # the example from failing without network
  try(cfb4th::add_4th_probs(play))
-
-}
+\dontshow{\}) # examplesIf}
 }

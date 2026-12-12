@@ -71,7 +71,7 @@ data %>%
 
 The below shows the bare minimum amount of information that has to be fed to `cfb4th` in order to compute 4th down decision recommendations. The main function on user-input data is `add_4th_probs()`.
 
-Teams are included to help the model easily track the simulations. The `season` sets the rule era the fourth-down and field-goal models read, and `spread` is the home team's line, negative when the home team is favoured.
+Teams are included to help the model easily track the simulations. The `season` sets the rule era the fourth-down and field-goal models read, and `spread` is the home team's line, negative when the home team is favored.
 
 ```{r ex3}
 one_play <-

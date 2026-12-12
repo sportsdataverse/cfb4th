@@ -30,7 +30,7 @@ test_that("Make the table", {
 })
 
 # a stand-in for cfbfastR's fourth-down surface: records what it was given and
-# returns its columns, with recognisable values
+# returns its columns, with recognizable values
 fake_surface <- function(calls) {
   function(df, season) {
     calls$df <- c(calls$df, list(df))

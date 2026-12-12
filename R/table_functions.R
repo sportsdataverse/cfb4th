@@ -5,8 +5,7 @@
 #' @param df A data frame consisting of one play that has had `add_4th_probs()` already run on it.
 #' @return A table showing the probabilities associated with each possible choice.
 #' @export
-#' @examples
-#' \donttest{
+#' @examplesIf interactive()
 #' play <-
 #'   tibble::tibble(
 #'     # Game Info
@@ -40,7 +39,6 @@
 #'   probs <- cfb4th::add_4th_probs(play)
 #'   cfb4th::make_table_data(probs)
 #' })
-#'}
 
 make_table_data <- function(df) {
   go <- tibble::tibble(

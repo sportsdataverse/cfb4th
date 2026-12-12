@@ -16,9 +16,12 @@ Description: Estimate the outcomes of fourth down plays in National
     expected points, field goal and win probability models, through the
     fourth down decision surface of 'cfbfastR', following the approach of
     'nfl4th' for the National Football League. Fourth down plays from a
-    single game can be pulled from 'ESPN' and prepared for scoring, and
+    single game can be pulled from 'ESPN'
+    <https://www.espn.com/college-football/> and prepared for scoring, and
     whole seasons of 'cfbfastR' play-by-play can be loaded with the
-    decision columns added.
+    decision columns added, using betting lines from the 'College Football
+    Data' API <https://collegefootballdata.com/>. The models are downloaded
+    from a 'GitHub' release on first use.
 License: MIT + file LICENSE
 URL: https://cfb4th.sportsdataverse.org/,
     https://github.com/sportsdataverse/cfb4th
