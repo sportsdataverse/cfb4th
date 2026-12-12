@@ -66,8 +66,7 @@
 #' seconds left, a `spread`, a `pos_team` and `yards_to_goal` > 0), the input
 #' is returned with these columns `NA`, with a warning unless it has no rows.
 #' @export
-#' @examples
-#' \donttest{
+#' @examplesIf interactive()
 #'  play <-
 #'   tibble::tibble(
 #'     # Game Info
@@ -98,8 +97,6 @@
 #'  # the models are downloaded the first time they are needed; try() keeps
 #'  # the example from failing without network
 #'  try(cfb4th::add_4th_probs(play))
-#'
-#' }
 
 add_4th_probs <- function(df) {
 

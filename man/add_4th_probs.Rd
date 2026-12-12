@@ -73,7 +73,7 @@ with the field goal. A warning says so if nothing could be scored, or if
 failed model download).
 }
 \examples{
-\donttest{
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
  play <-
   tibble::tibble(
     # Game Info
@@ -104,6 +104,5 @@ failed model download).
  # the models are downloaded the first time they are needed; try() keeps
  # the example from failing without network
  try(cfb4th::add_4th_probs(play))
-
-}
+\dontshow{\}) # examplesIf}
 }

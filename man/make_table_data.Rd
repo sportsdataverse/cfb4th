@@ -16,7 +16,7 @@ A table showing the probabilities associated with each possible choice.
 Get a table with the probabilities on 4th down.
 }
 \examples{
-\donttest{
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
 play <-
   tibble::tibble(
     # Game Info
@@ -50,5 +50,5 @@ try({
   probs <- cfb4th::add_4th_probs(play)
   cfb4th::make_table_data(probs)
 })
-}
+\dontshow{\}) # examplesIf}
 }

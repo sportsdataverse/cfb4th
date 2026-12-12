@@ -40,9 +40,12 @@ There are no reverse dependencies (this is a new package).
   'cfbfastR' scores the models with 'xgboost' and reads the punt distribution
   with 'arrow', but only suggests them, and without them no option (or no
   punt) can be scored.
-* The examples that need the network are wrapped in `\donttest{}` and
-  `try()`. `get_4th_plays()` builds its one-game input inline and needs no
-  API key.
+* The `get_4th_plays()` example needs the network and is wrapped in
+  `\donttest{}` and `try()`; it builds its one-game input inline and needs
+  no API key. The `add_4th_probs()` and `make_table_data()` examples run
+  only in an interactive session: under R CMD check they took 9.4 s and
+  7.7 s elapsed (1.6 s and 1.0 s CPU), nearly all of it downloading the
+  models.
 * The `load_4th_pbp()` example runs only in an interactive session with a
   College Football Data API key set: it loads one whole season, the smallest
   call, and scores its ~10,000 fourth downs.
