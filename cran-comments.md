@@ -31,7 +31,8 @@ There are no reverse dependencies (this is a new package).
   `tools::R_user_dir("cfbfastR", "cache")`, or in `tempdir()` when
   `_R_CHECK_PACKAGE_NAME_` is set (under R CMD check); a cached copy older
   than a day is fetched again. A failed download leaves the decision
-  columns `NA`, with a warning, rather than stopping. `cfb4th_clear_cache()` clears that cache (through
+  columns `NA`, with a warning, rather than stopping.
+  `cfb4th_clear_cache()` clears that cache (through
   `cfbfastR::cfb_clear_model_cache()`) and the folder cfb4th 0.2.0, never
   released on CRAN, cached its own models in; its example points the cache
   at a temporary folder first.

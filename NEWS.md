@@ -1,12 +1,10 @@
 # cfb4th 0.3.0
 
 * First CRAN release.
-* Scoring goes through `cfbfastR::cfb_fourth_down_decisions()`, the exported
-  form of the 'cfbfastR' fourth-down surface, instead of an internal 'cfbfastR'
-  function.
 * **The fourth-down decision now uses the shared SportsDataverse models.**
   `add_4th_probs()` (and so `load_4th_pbp()`) scores each option with the
-  fourth-down surface of 'cfbfastR' (>= 3.1.0): the fourth-down yards-gained
+  fourth-down surface of 'cfbfastR' (>= 3.1.0),
+  `cfbfastR::cfb_fourth_down_decisions()`: the fourth-down yards-gained
   model (`fd_model`, nine features including the rule era), the
   expected-points, spread-aware win-probability and field-goal models and the
   punt end-yardline distribution of the `cfb_model_artifacts` release of

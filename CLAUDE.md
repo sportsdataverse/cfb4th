@@ -26,7 +26,7 @@ pkgdown::build_site()                # build docs site locally
 
 ## Architecture
 
-Public surface is **4 exported functions** (`NAMESPACE`), all driven by `add_4th_probs()`:
+Public surface is **5 exported functions** (`NAMESPACE`), all driven by `add_4th_probs()`:
 
 | Function | File | Role |
 |---|---|---|
@@ -34,6 +34,7 @@ Public surface is **4 exported functions** (`NAMESPACE`), all driven by `add_4th
 | `get_4th_plays(df)` | `R/get_game_data.R` | Pulls/builds the per-play game-state frame consumable by `add_4th_probs()`. |
 | `load_4th_pbp(seasons)` | `R/wrappers.R` | Season loader: `cfbfastR::load_cfb_pbp()` + `cfbd_betting_lines()` spread/OU join → `add_4th_probs()`. **Seasons must be >= 2014** (errors otherwise). |
 | `make_table_data(df)` | `R/table_functions.R` | Formats one `add_4th_probs()` play into `gt`-ready table data. |
+| `cfb4th_clear_cache(type)` | `R/cache.R` | Clears cfbfastR's model cache and the folder cfb4th 0.2.0 cached its models in. |
 
 **Pipeline** (`add_4th_probs` in `R/wrappers.R`): `prepare_cfbfastr_data()`
 (when `type` is absent, filters `down == 4` and the scorable plays) →
@@ -61,8 +62,9 @@ reads the disk copy until it is a day old.
 - `cfbfastR::cfb_fourth_down_decisions()` (exported in cfbfastR 3.1.0) is a
   thin wrapper over cfbfastR's internal `.pbp_add_fourth_down()`. Never call
   the internal with `:::` from `R/`: CRAN policy forbids it even with the same
-  Maintainer. Tests may (`.wp_pos_team_spread()`), under `skip_on_cran()`. `tests/testthat/test-parity-cfbfastr.R`
-  pins the contract on 302 real 2023 plays (exact match).
+  Maintainer. Tests may call cfbfastR internals (`.wp_pos_team_spread()`)
+  only under `skip_on_cran()`. `tests/testthat/test-parity-cfbfastr.R` pins
+  the contract on 302 real 2023 plays (exact match).
 - `fd_model` and `fg_model` take a one-hot rule era from `season` (cuts
   2006 / 2013 / 2020); cfbfastR takes the season as a scalar, so plays are
   scored season by season. A missing `season` warns and scores the current year.
