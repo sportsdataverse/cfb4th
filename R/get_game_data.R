@@ -359,7 +359,7 @@ get_4th_plays <- function(df) {
 
     },
     error = function(e) {
-      message("The following error has occured:")
+      message("The following error has occurred:")
       message(e)
     },
     warning = function(w) {

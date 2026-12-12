@@ -39,7 +39,7 @@ test_that("add_4th_probs() matches cfbfastR's fourth-down surface on real plays"
   plays <- slice_plays()
   ours <- suppressMessages(cfb4th::add_4th_probs(plays))
   # cfbfastR's own play-by-play entry point, given the same plays
-  theirs <- cfbfastR:::.pbp_add_fourth_down(plays, season = 2023)
+  theirs <- cfbfastR::cfb_fourth_down_decisions(plays, season = 2023)
   theirs$fg_make_prob <- theirs$fourth_down_fg_make_prob
 
   # the scorable plays: 293 of the 302 (the rest are at yards_to_goal 0 or in

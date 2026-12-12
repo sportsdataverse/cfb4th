@@ -29,7 +29,7 @@
 #'   'cfbfastR' reads it for first-half plays and leaves the decision columns
 #'   `NA` without it.
 #' * `spread` is the home team's line in the CFBD convention: negative when the
-#'   home team is favoured (`-7` is the home team giving seven points).
+#'   home team is favored (`-7` is the home team giving seven points).
 #'   `over_under` is the game total.
 #' * `season` sets the rule era the fourth-down and field-goal models read
 #'   (seasons through 2006, 2007-2013, 2014-2020, and 2021 on). A play without
