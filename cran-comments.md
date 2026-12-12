@@ -10,7 +10,25 @@ accepted on CRAN on CFBFASTR_ACCEPTED_DATE.
 
 ## Test environments
 
-TEST_ENVIRONMENTS
+All on commit 4872bab4 (2026-12-11), which differs from the submitted
+commit only in this file. 'cfbfastR' 3.1.0 was installed from its GitHub
+main branch at 95345bb9, the commit submitted to CRAN.
+
+* Local Windows 10 x64 (build 19045), R 4.6.0 (ucrt),
+  `R CMD check --as-cran --timings --run-donttest` with the PDF manual, on
+  the `R CMD build` tarball, with `_R_CHECK_CRAN_INCOMING_REMOTE_=true`, no
+  API key and NOT_CRAN unset, 2026-12-11 (US Eastern): `Status: 1 NOTE`
+  (New submission). Tests: 0 failures, 0 warnings, 5 skips, 72 passes.
+  No example took over 1 s.
+* R-hub v2, R-devel, `--as-cran --no-manual`
+  (https://github.com/sportsdataverse/cfb4th/actions/runs/48930489645):
+  `Status: OK` on linux and windows, tests 0 failures, 0 warnings, 5 skips,
+  72 passes on each. Its macOS job hung in R setup for over an hour before
+  the check started and was canceled.
+* GitHub Actions R-CMD-check (`--as-cran --no-manual`, R release)
+  (https://github.com/sportsdataverse/cfb4th/actions/runs/48930482062):
+  macos-latest and ubuntu-latest passed.
+* win-builder: not used (unreachable from this machine since 2026-11-24).
 
 ## R CMD check results
 
