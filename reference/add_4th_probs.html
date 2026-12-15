@@ -177,7 +177,10 @@ one is scored as a current-season game, with a warning.</p></li>
 only the 4th downs in regulation with more than 30 seconds left, a
 <code>spread</code>, a <code>pos_team</code> and <code>yards_to_goal</code> &gt; 0 are scored. With one (as
 from <code><a href="get_4th_plays.html">get_4th_plays()</a></code>), every row is scored as a 4th down.</p></li>
-</ul><p>A play is left <code>NA</code> where 'cfbfastR' does not score it: with 30 seconds or
+</ul><p>Every column of <code>df</code> comes back unchanged, <code>index</code> included, except a
+column named <code>.cfb4th_row</code>: that is the key the scores are joined back on,
+and it is dropped.</p>
+<p>A play is left <code>NA</code> where 'cfbfastR' does not score it: with 30 seconds or
 fewer left in the game (<code>adj_TimeSecsRem</code>), at <code>yards_to_goal</code> 0 or 100, or
 without a pre-game line. <code>punt_wp</code> is <code>NA</code> inside the opponent's 31, where
 the punt distribution has no data, and <code>go_boost</code> then compares going for it

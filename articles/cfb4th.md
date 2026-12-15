@@ -128,7 +128,7 @@ one_table %>%
 |:-------------------|------------:|-------------:|--------:|-----------:|
 | Go for it          |        84.7 |         51.8 |    78.3 |       90.7 |
 | Punt               |        83.7 |           NA |      NA |         NA |
-| Field goal attempt |        82.4 |         38.7 |    78.3 |       88.8 |
+| Field goal attempt |        82.4 |         38.9 |    78.3 |       88.8 |
 
 ``` r
 
@@ -180,7 +180,7 @@ plays %>%
 
 | choice             | choice_prob | success_prob | fail_wp | success_wp |
 |:-------------------|------------:|-------------:|--------:|-----------:|
-| Field goal attempt |        10.3 |         70.2 |     3.3 |       13.2 |
+| Field goal attempt |        10.3 |         70.8 |     3.3 |       13.2 |
 | Go for it          |         8.0 |         28.9 |     3.2 |       19.5 |
 | Punt               |          NA |           NA |      NA |         NA |
 

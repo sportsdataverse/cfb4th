@@ -105,6 +105,10 @@ and should have `season`.
   [`get_4th_plays()`](https://cfb4th.sportsdataverse.org/reference/get_4th_plays.md)),
   every row is scored as a 4th down.
 
+Every column of `df` comes back unchanged, `index` included, except a
+column named `.cfb4th_row`: that is the key the scores are joined back
+on, and it is dropped.
+
 A play is left `NA` where 'cfbfastR' does not score it: with 30 seconds
 or fewer left in the game (`adj_TimeSecsRem`), at `yards_to_goal` 0 or
 100, or without a pre-game line. `punt_wp` is `NA` inside the opponent's

@@ -11,8 +11,10 @@ authoritative.
 `cfb4th` estimates outcomes of NCAA-football fourth-down plays and
 computes the optimal decision (go / field goal / punt) – the CFB
 analogue of [`nfl4th`](https://www.nfl4th.com). It consumes `cfbfastR`
-play-by-play and the shared `cfbfastR-data` EP/WP/FG models. R \>=
-3.5.0, MIT licensed. `main` is the default and release branch.
+play-by-play and scores it with
+[`cfbfastR::cfb_fourth_down_decisions()`](https://cfbfastR.sportsdataverse.org/reference/cfb_fourth_down_decisions.html),
+the shared SportsDataverse models of the `cfb_model_artifacts` release.
+R \>= 4.1.0, MIT licensed. `main` is the default and release branch.
 
 ## Public surface
 
@@ -27,11 +29,12 @@ Five exported functions, four of them driven by
 | `make_table_data(df)` | `R/table_functions.R` | Formats one play into `gt`-ready table data. |
 | `cfb4th_clear_cache(type)` | `R/cache.R` | Wipes the downloaded-model cache. |
 
-Pipeline: `prepare_cfbfastr_data()` -\> `prepare_df()` -\>
-`add_probs()`, which runs `get_go_wp()` / `get_fg_wp()` /
-`get_punt_wp()` from `R/decision_functions.R`. Those call `prep_ep()` /
-`prep_wp()` in `R/helpers.R`, which also holds the `flip_team()` /
-`flip_half()` / `end_game_fn()` state transitions.
+Pipeline: `prepare_cfbfastr_data()` -\> `prepare_df()` (both
+`R/helpers.R`) -\> `score_fourth_downs()` (`R/decision_functions.R`),
+which calls
+[`cfbfastR::cfb_fourth_down_decisions()`](https://cfbfastR.sportsdataverse.org/reference/cfb_fourth_down_decisions.html)
+once per season. cfb4th does not re-implement the decision surface; a
+fix or refit lands in cfbfastR.
 
 ## Mandatory conventions
 
@@ -40,48 +43,40 @@ Pipeline: `prepare_cfbfastr_data()` -\> `prepare_df()` -\>
   was a tidy-select cleanup pass and should not be regressed.
 - **Style.** `styler::tidyverse_style()`. `import(dplyr)`, `%>%`
   re-exported from magrittr, plus `importFrom()` for
-  [`nnet::multinom`](https://rdrr.io/pkg/nnet/man/multinom.html),
-  [`tidyr::pivot_wider`](https://tidyr.tidyverse.org/reference/pivot_wider.html)
+  [`xgboost::xgb.load`](https://rdrr.io/pkg/xgboost/man/xgb.load.html)
   and
-  [`xgboost::getinfo`](https://rdrr.io/pkg/xgboost/man/getinfo.html).
+  [`arrow::read_parquet`](https://arrow.apache.org/docs/r/reference/read_parquet.html)
+  (installed for cfbfastR, which only Suggests them).
 - **Never hand-edit `NAMESPACE` or `man/*.Rd`** – regenerate with
   `devtools::document()`.
 - **Never hand-edit `README.md`** – it is knitted from `README.Rmd` via
   `devtools::build_readme()`.
-- **Seasons before 2014 are rejected.**
+- **Seasons before 2004 are rejected.**
   [`load_4th_pbp()`](https://cfb4th.sportsdataverse.org/reference/load_4th_pbp.md)
-  [`stop()`](https://rdrr.io/r/base/stop.html)s on them deliberately;
-  keep that guard.
+  aborts on them; the shared models and the published play-by-play start
+  in 2004. 2004-2013 come from
+  [`cfbfastR::load_espn_cfb_pbp()`](https://cfbfastR.sportsdataverse.org/reference/load_espn_cfb_pbp.html)
+  through `espn_to_cfbfastr()`.
 
 ## The model-loading gotcha (most important thing here)
 
-Nothing loads at package load. Same shape as `nfl4th`:
-
-- **`ep_model`, `fg_model`**: plain objects in `R/sysdata.rda` (rebuilt
-  by `data-raw/sysdata.R` from the `cfbfastR-data` GitHub repo).
-  `ep_model` is an
-  [`nnet::multinom`](https://rdrr.io/pkg/nnet/man/multinom.html)
-  (predict with `type = "probs"`); `fg_model` is an `mgcv` bam.
-- **`fd_model()`, `wp_model()`**: functions in `R/cache.R`. Raw UBJ byte
-  vectors (`saveRDS`) on this repo’s `model_archive` GitHub release,
-  downloaded on first use, read with
-  [`xgboost::xgb.load.raw()`](https://rdrr.io/pkg/xgboost/man/xgb.load.raw.html),
-  parsed once per session and cached under
-  `tools::R_user_dir("cfb4th", "cache")`, except during a CRAN check
-  (`probably_cran()`), where nothing is written.
-
-A failed download is an informative
-[`stop()`](https://rdrr.io/r/base/stop.html);
+cfb4th holds no models (`R/sysdata.rda` has only `team_info`). The
+fourth-down, EP, WP and FG models and the punt distribution are the
+`cfb_model_artifacts` release of sportsdataverse-data, which cfbfastR
+downloads on first use and caches under
+`tools::R_user_dir("cfbfastR", "cache")`.
 [`cfb4th_clear_cache()`](https://cfb4th.sportsdataverse.org/reference/cfb4th_clear_cache.md)
-(exported) forces a re-download.
+(exported) clears that cache with
+[`cfbfastR::cfb_clear_model_cache()`](https://cfbfastR.sportsdataverse.org/reference/cfb_clear_model_cache.html).
 
 ## Other gotchas
 
 - **Betting lines are model inputs, not passthroughs.**
   [`load_4th_pbp()`](https://cfb4th.sportsdataverse.org/reference/load_4th_pbp.md)
-  pulls `cfbd_betting_lines()`, factor-ranks providers, and slices one
-  spread/OU per `game_id`. Both feed the WP model.
-- **`cfbfastR (>= 1.4.0)` is a hard dependency** and the pbp schema
+  pulls `cfbd_betting_lines()` (2013 on; ESPN’s line before),
+  factor-ranks providers, and slices one spread/OU per `game_id`. Both
+  feed the WP model.
+- **`cfbfastR (>= 3.1.0)` is a hard dependency** and the pbp schema
   (down, yards_to_goal, timeouts, `pos_team`, the 2H-kickoff flag) must
   match what `prepare_cfbfastr_data()` expects. Upstream column drift
   breaks prep.

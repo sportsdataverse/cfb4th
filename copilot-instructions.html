@@ -95,7 +95,7 @@
 <p>These instructions tell GitHub Copilot (and other AI coding assistants) how to write code that fits the <code>cfb4th</code> package. They mirror the fuller <a href="../CLAUDE.html"><code>CLAUDE.md</code></a> development guide – when the two differ, treat <code>CLAUDE.md</code> and the current tests as authoritative.</p>
 <div class="section level2">
 <h2 id="package-summary">Package summary<a class="anchor" aria-label="anchor" href="#package-summary"></a></h2>
-<p><code>cfb4th</code> estimates outcomes of NCAA-football fourth-down plays and computes the optimal decision (go / field goal / punt) – the CFB analogue of <a href="https://www.nfl4th.com" class="external-link"><code>nfl4th</code></a>. It consumes <code>cfbfastR</code> play-by-play and the shared <code>cfbfastR-data</code> EP/WP/FG models. R &gt;= 3.5.0, MIT licensed. <code>main</code> is the default and release branch.</p>
+<p><code>cfb4th</code> estimates outcomes of NCAA-football fourth-down plays and computes the optimal decision (go / field goal / punt) – the CFB analogue of <a href="https://www.nfl4th.com" class="external-link"><code>nfl4th</code></a>. It consumes <code>cfbfastR</code> play-by-play and scores it with <code><a href="https://cfbfastR.sportsdataverse.org/reference/cfb_fourth_down_decisions.html" class="external-link">cfbfastR::cfb_fourth_down_decisions()</a></code>, the shared SportsDataverse models of the <code>cfb_model_artifacts</code> release. R &gt;= 4.1.0, MIT licensed. <code>main</code> is the default and release branch.</p>
 </div>
 <div class="section level2">
 <h2 id="public-surface">Public surface<a class="anchor" aria-label="anchor" href="#public-surface"></a></h2>
@@ -119,36 +119,31 @@
 </tr><tr><td><code>cfb4th_clear_cache(type)</code></td>
 <td><code>R/cache.R</code></td>
 <td>Wipes the downloaded-model cache.</td>
-</tr></tbody></table><p>Pipeline: <code>prepare_cfbfastr_data()</code> -&gt; <code>prepare_df()</code> -&gt; <code>add_probs()</code>, which runs <code>get_go_wp()</code> / <code>get_fg_wp()</code> / <code>get_punt_wp()</code> from <code>R/decision_functions.R</code>. Those call <code>prep_ep()</code> / <code>prep_wp()</code> in <code>R/helpers.R</code>, which also holds the <code>flip_team()</code> / <code>flip_half()</code> / <code>end_game_fn()</code> state transitions.</p>
+</tr></tbody></table><p>Pipeline: <code>prepare_cfbfastr_data()</code> -&gt; <code>prepare_df()</code> (both <code>R/helpers.R</code>) -&gt; <code>score_fourth_downs()</code> (<code>R/decision_functions.R</code>), which calls <code><a href="https://cfbfastR.sportsdataverse.org/reference/cfb_fourth_down_decisions.html" class="external-link">cfbfastR::cfb_fourth_down_decisions()</a></code> once per season. cfb4th does not re-implement the decision surface; a fix or refit lands in cfbfastR.</p>
 </div>
 <div class="section level2">
 <h2 id="mandatory-conventions">Mandatory conventions<a class="anchor" aria-label="anchor" href="#mandatory-conventions"></a></h2>
 <ul><li>
 <strong>Tidy-eval / data-masking.</strong> Use <code>.data$col</code> and quoted column names in dplyr/tidyr calls. Bare column names raise R CMD check NOTEs; 0.1.2 was a tidy-select cleanup pass and should not be regressed.</li>
 <li>
-<strong>Style.</strong> <code>styler::tidyverse_style()</code>. <code>import(dplyr)</code>, <code>%&gt;%</code> re-exported from magrittr, plus <code>importFrom()</code> for <code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">nnet::multinom</a></code>, <code><a href="https://tidyr.tidyverse.org/reference/pivot_wider.html" class="external-link">tidyr::pivot_wider</a></code> and <code><a href="https://rdrr.io/pkg/xgboost/man/getinfo.html" class="external-link">xgboost::getinfo</a></code>.</li>
+<strong>Style.</strong> <code>styler::tidyverse_style()</code>. <code>import(dplyr)</code>, <code>%&gt;%</code> re-exported from magrittr, plus <code>importFrom()</code> for <code><a href="https://rdrr.io/pkg/xgboost/man/xgb.load.html" class="external-link">xgboost::xgb.load</a></code> and <code><a href="https://arrow.apache.org/docs/r/reference/read_parquet.html" class="external-link">arrow::read_parquet</a></code> (installed for cfbfastR, which only Suggests them).</li>
 <li>
 <strong>Never hand-edit <code>NAMESPACE</code> or <code>man/*.Rd</code></strong> – regenerate with <code>devtools::document()</code>.</li>
 <li>
 <strong>Never hand-edit <code>README.md</code></strong> – it is knitted from <code>README.Rmd</code> via <code>devtools::build_readme()</code>.</li>
 <li>
-<strong>Seasons before 2014 are rejected.</strong> <code><a href="reference/load_4th_pbp.html">load_4th_pbp()</a></code> <code><a href="https://rdrr.io/r/base/stop.html" class="external-link">stop()</a></code>s on them deliberately; keep that guard.</li>
+<strong>Seasons before 2004 are rejected.</strong> <code><a href="reference/load_4th_pbp.html">load_4th_pbp()</a></code> aborts on them; the shared models and the published play-by-play start in 2004. 2004-2013 come from <code><a href="https://cfbfastR.sportsdataverse.org/reference/load_espn_cfb_pbp.html" class="external-link">cfbfastR::load_espn_cfb_pbp()</a></code> through <code>espn_to_cfbfastr()</code>.</li>
 </ul></div>
 <div class="section level2">
 <h2 id="the-model-loading-gotcha-most-important-thing-here">The model-loading gotcha (most important thing here)<a class="anchor" aria-label="anchor" href="#the-model-loading-gotcha-most-important-thing-here"></a></h2>
-<p>Nothing loads at package load. Same shape as <code>nfl4th</code>:</p>
-<ul><li>
-<strong><code>ep_model</code>, <code>fg_model</code></strong>: plain objects in <code>R/sysdata.rda</code> (rebuilt by <code>data-raw/sysdata.R</code> from the <code>cfbfastR-data</code> GitHub repo). <code>ep_model</code> is an <code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">nnet::multinom</a></code> (predict with <code>type = "probs"</code>); <code>fg_model</code> is an <code>mgcv</code> bam.</li>
-<li>
-<strong><code>fd_model()</code>, <code>wp_model()</code></strong>: functions in <code>R/cache.R</code>. Raw UBJ byte vectors (<code>saveRDS</code>) on this repo’s <code>model_archive</code> GitHub release, downloaded on first use, read with <code><a href="https://rdrr.io/pkg/xgboost/man/xgb.load.raw.html" class="external-link">xgboost::xgb.load.raw()</a></code>, parsed once per session and cached under <code>tools::R_user_dir("cfb4th", "cache")</code>, except during a CRAN check (<code>probably_cran()</code>), where nothing is written.</li>
-</ul><p>A failed download is an informative <code><a href="https://rdrr.io/r/base/stop.html" class="external-link">stop()</a></code>; <code><a href="reference/cfb4th_clear_cache.html">cfb4th_clear_cache()</a></code> (exported) forces a re-download.</p>
+<p>cfb4th holds no models (<code>R/sysdata.rda</code> has only <code>team_info</code>). The fourth-down, EP, WP and FG models and the punt distribution are the <code>cfb_model_artifacts</code> release of sportsdataverse-data, which cfbfastR downloads on first use and caches under <code>tools::R_user_dir("cfbfastR", "cache")</code>. <code><a href="reference/cfb4th_clear_cache.html">cfb4th_clear_cache()</a></code> (exported) clears that cache with <code><a href="https://cfbfastR.sportsdataverse.org/reference/cfb_clear_model_cache.html" class="external-link">cfbfastR::cfb_clear_model_cache()</a></code>.</p>
 </div>
 <div class="section level2">
 <h2 id="other-gotchas">Other gotchas<a class="anchor" aria-label="anchor" href="#other-gotchas"></a></h2>
 <ul><li>
-<strong>Betting lines are model inputs, not passthroughs.</strong> <code><a href="reference/load_4th_pbp.html">load_4th_pbp()</a></code> pulls <code>cfbd_betting_lines()</code>, factor-ranks providers, and slices one spread/OU per <code>game_id</code>. Both feed the WP model.</li>
+<strong>Betting lines are model inputs, not passthroughs.</strong> <code><a href="reference/load_4th_pbp.html">load_4th_pbp()</a></code> pulls <code>cfbd_betting_lines()</code> (2013 on; ESPN’s line before), factor-ranks providers, and slices one spread/OU per <code>game_id</code>. Both feed the WP model.</li>
 <li>
-<strong><code>cfbfastR (&gt;= 1.4.0)</code> is a hard dependency</strong> and the pbp schema (down, yards_to_goal, timeouts, <code>pos_team</code>, the 2H-kickoff flag) must match what <code>prepare_cfbfastr_data()</code> expects. Upstream column drift breaks prep.</li>
+<strong><code>cfbfastR (&gt;= 3.1.0)</code> is a hard dependency</strong> and the pbp schema (down, yards_to_goal, timeouts, <code>pos_team</code>, the 2H-kickoff flag) must match what <code>prepare_cfbfastr_data()</code> expects. Upstream column drift breaks prep.</li>
 <li>Two-point conversions are modelled; do not reintroduce an assumption that a touchdown is worth exactly 7.</li>
 </ul></div>
 <div class="section level2">

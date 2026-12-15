@@ -125,7 +125,7 @@
 <td>Pulls/builds the per-play game-state frame consumable by <code><a href="reference/add_4th_probs.html">add_4th_probs()</a></code>.</td>
 </tr><tr><td><code>load_4th_pbp(seasons)</code></td>
 <td><code>R/wrappers.R</code></td>
-<td>Season loader: <code><a href="https://cfbfastR.sportsdataverse.org/reference/load_cfb_pbp.html" class="external-link">cfbfastR::load_cfb_pbp()</a></code> + <code>cfbd_betting_lines()</code> spread/OU join → <code><a href="reference/add_4th_probs.html">add_4th_probs()</a></code>. <strong>Seasons must be &gt;= 2014</strong> (errors otherwise).</td>
+<td>Season loader: <code><a href="https://cfbfastR.sportsdataverse.org/reference/load_cfb_pbp.html" class="external-link">cfbfastR::load_cfb_pbp()</a></code> (2014+) or <code><a href="https://cfbfastR.sportsdataverse.org/reference/load_espn_cfb_pbp.html" class="external-link">cfbfastR::load_espn_cfb_pbp()</a></code> mapped by <code>espn_to_cfbfastr()</code> (2004-2013) + <code>cfbd_betting_lines()</code> spread/OU join → <code><a href="reference/add_4th_probs.html">add_4th_probs()</a></code>. <strong>Seasons must be &gt;= 2004</strong> (errors otherwise).</td>
 </tr><tr><td><code>make_table_data(df)</code></td>
 <td><code>R/table_functions.R</code></td>
 <td>Formats one <code><a href="reference/add_4th_probs.html">add_4th_probs()</a></code> play into <code>gt</code>-ready table data.</td>
@@ -168,7 +168,9 @@
 <li>
 <strong>cfbfastR &gt;= 3.1.0 is not on CRAN yet</strong> (CRAN has 3.0.0). CI installs it from GitHub through <code>Config/Needs/check</code> / <code>Config/Needs/coverage</code>; a CRAN submission of cfb4th has to wait for cfbfastR 3.1.0 on CRAN.</li>
 <li>
-<strong><code>load_4th_pbp(seasons)</code> rejects seasons &lt; 2014</strong> with an explicit <code><a href="https://rdrr.io/r/base/stop.html" class="external-link">stop()</a></code>.</li>
+<strong><code>load_4th_pbp(seasons)</code> rejects seasons &lt; 2004</strong> (the shared models and the published pbp start there). 2004-2013 come from <code><a href="https://cfbfastR.sportsdataverse.org/reference/load_espn_cfb_pbp.html" class="external-link">cfbfastR::load_espn_cfb_pbp()</a></code>, renamed by <code>espn_to_cfbfastr()</code>; CFBD has no lines before 2013, so those games use ESPN’s line, and a game without one (all of 2004) is not scored: ESPN’s no-line placeholder spread (2.5) is never taken as a line. A game with a spread but no total is scored on sdv-py’s placeholder total (55.5), as sdv-py scores it, because <code>overUnderAvailable</code> is published NA (66 of 608 2010 games with a spread, 28 of 848 in 2013). CFBD is not called before 2013. A season file without the availability flags reads them as NA (no spread flag: not scored).</li>
+<li>
+<strong><code><a href="reference/add_4th_probs.html">add_4th_probs()</a></code> joins scores back on a private <code>.cfb4th_row</code> key</strong>, so a caller’s own <code>index</code> column (from <code><a href="reference/get_4th_plays.html">get_4th_plays()</a></code>) survives.</li>
 <li>
 <strong>Betting lines drive WP inputs</strong>: <code><a href="reference/load_4th_pbp.html">load_4th_pbp()</a></code> pulls <code>cfbd_betting_lines()</code>, factor-ranks providers (<code>consensus</code>, <code>teamrankings</code>, …), and slices one spread/OU per <code>game_id</code> — spread/OU are model inputs, not passthroughs.</li>
 </ul></div>
