@@ -39,6 +39,10 @@
 #'   `spread`, a `pos_team` and `yards_to_goal` > 0 are scored. With one (as
 #'   from [get_4th_plays()]), every row is scored as a 4th down.
 #'
+#' Every column of `df` comes back unchanged, `index` included, except a
+#' column named `.cfb4th_row`: that is the key the scores are joined back on,
+#' and it is dropped.
+#'
 #' A play is left `NA` where 'cfbfastR' does not score it: with 30 seconds or
 #' fewer left in the game (`adj_TimeSecsRem`), at `yards_to_goal` 0 or 100, or
 #' without a pre-game line. `punt_wp` is `NA` inside the opponent's 31, where
@@ -102,11 +106,13 @@ add_4th_probs <- function(df) {
 
   # recomputed, so a frame that already has them (cfbfastR play-by-play has an
   # `fg_make_prob` of its own) gets them replaced rather than suffixed; a
-  # grouping on one of them would keep it, so the frame is ungrouped first
+  # grouping on one of them would keep it, so the frame is ungrouped first.
+  # Rows are matched back on a private key, so a column of the caller's own
+  # (the `index` of get_4th_plays()) comes back untouched.
   original_df <- df %>%
     dplyr::ungroup() %>%
-    dplyr::select(-dplyr::any_of(prob_cols)) %>%
-    dplyr::mutate(index = seq_len(dplyr::n()))
+    dplyr::select(-dplyr::any_of(prob_cols))
+  original_df[[row_key]] <- seq_len(nrow(original_df))
 
   modified_df <- original_df
   if (nrow(original_df) > 0 && !"type" %in% names(df)) {
@@ -127,7 +133,7 @@ add_4th_probs <- function(df) {
       ))
     }
     for (col in prob_cols) original_df[[col]] <- rep(NA_real_, nrow(original_df))
-    return(dplyr::select(original_df, -"index"))
+    return(dplyr::select(original_df, -dplyr::all_of(row_key)))
   }
 
   require_cols(modified_df, scoring_cols)
@@ -138,13 +144,16 @@ add_4th_probs <- function(df) {
 
   message(glue::glue("Computing probabilities for {nrow(df)} plays. . ."))
   probs <- score_fourth_downs(df)
-  probs$index <- df$index
+  probs[[row_key]] <- df[[row_key]]
 
   original_df %>%
-    dplyr::left_join(probs, by = "index") %>%
-    dplyr::select(-"index")
+    dplyr::left_join(probs, by = row_key) %>%
+    dplyr::select(-dplyr::all_of(row_key))
 
 }
+
+# the row key add_4th_probs() joins the scores back on
+row_key <- ".cfb4th_row"
 
 # the columns prepare_cfbfastr_data() filters a cfbfastR frame on
 filter_cols <- c(
@@ -168,7 +177,19 @@ require_cols <- function(df, cols) {
 #'
 #' @description Load calculated 4th down probabilities from `cfbfastR` data.
 #'
-#' @param seasons Seasons to load. Must be 2014 and later.
+#' @param seasons Seasons to load, 2004 through the current year (a repeated
+#'   season is loaded once). Seasons from 2014 on are
+#'   [cfbfastR::load_cfb_pbp()] play-by-play. Earlier seasons are
+#'   [cfbfastR::load_espn_cfb_pbp()] play-by-play, which keeps its own columns
+#'   and gets the ones `add_4th_probs()` scores from (`home`, `spread`,
+#'   `over_under`, `TimeSecsRem`, `adj_TimeSecsRem`, `yards_to_goal`,
+#'   `pos_team_receives_2H_kickoff`, the two timeout counts and `play_type`)
+#'   from its `start.*` situation, ESPN line and `type.text` columns. CFBD has
+#'   no betting lines before 2013, so those seasons are scored on ESPN's line
+#'   (`provider` is `NA`), and a game without one is not scored. A call that
+#'   spans 2013 and 2014 binds the two schemas: team names are ESPN display
+#'   names ("Ohio State Buckeyes") before 2014 and CFBD school names after, and
+#'   a column that is character in one schema and not the other is character.
 #' @return `cfbfastR` data on 4th downs with the `add_4th_probs()` columns added and also the following:
 #' \describe{
 #' \item{go}{100 if a team went for it on 4th down, 0 otherwise. It's 100 and 0 as a convenience for obtaining percent of times going for it.}
@@ -186,16 +207,21 @@ require_cols <- function(df, cols) {
 
 load_4th_pbp <- function(seasons) {
 
-  if (min(seasons) < 2014) {
-    stop("Season before 2014 supplied. Please try again with nothing before 2014.")
+  if (!is.numeric(seasons) || length(seasons) == 0 || anyNA(seasons) ||
+      any(!is.finite(seasons)) || any(seasons != round(seasons)) ||
+      min(seasons) < first_espn_season || max(seasons) > default_season()) {
+    cli::cli_abort(c(
+      "{.arg seasons} must be whole-number seasons from {first_espn_season} to {default_season()}.",
+      "i" = "The shared fourth-down models and the published play-by-play start in {first_espn_season}."
+    ))
   }
 
   # this is less likely to result in crashes due to memory
-  purrr::map_df(seasons, ~{
+  purrr::map(unique(seasons), ~{
     season <- .x
     message(glue::glue("Loading season {season}"))
     bets <- season_betting_lines(season)
-    pbp <- cfbfastR::load_cfb_pbp(season)
+    pbp <- load_season_pbp(season)
     if (NROW(pbp) == 0) {
       cli::cli_abort(c(
         "No {.pkg cfbfastR} play-by-play was found for season {season}.",
@@ -215,6 +241,7 @@ load_4th_pbp <- function(seasons) {
       cfb4th::add_4th_probs() %>%
       return()
   }) %>%
+    bind_seasons() %>%
     dplyr::mutate(
       # choice <- dplyr::case_when(
       #   # football to punt
@@ -252,6 +279,87 @@ load_4th_pbp <- function(seasons) {
 }
 
 
+# cfbfastR's CFBD play-by-play (load_cfb_pbp()) starts in 2014; its ESPN
+# play-by-play (load_espn_cfb_pbp()), scored with the same shared models,
+# reaches back to 2004. CFBD's betting lines start in 2013.
+first_cfbd_season <- 2014
+first_espn_season <- 2004
+first_cfbd_line_season <- 2013
+
+load_season_pbp <- function(season) {
+  if (season >= first_cfbd_season) {
+    return(cfbfastR::load_cfb_pbp(season))
+  }
+  espn_to_cfbfastr(cfbfastR::load_espn_cfb_pbp(season))
+}
+
+# Binds the seasons' frames. The CFBD and ESPN play-by-play share some column
+# names with different types; numeric, integer and logical combine, but a
+# column that is character in one season and not in another (`penalty_text`)
+# is bound as character.
+bind_seasons <- function(frames) {
+  cols <- unique(unlist(lapply(frames, names)))
+  for (col in cols) {
+    present <- Filter(function(f) col %in% names(f), frames)
+    chr <- vapply(present, function(f) is.character(f[[col]]), logical(1))
+    if (any(chr) && !all(chr)) {
+      frames <- lapply(frames, function(f) {
+        if (col %in% names(f)) f[[col]] <- as.character(f[[col]])
+        f
+      })
+    }
+  }
+  dplyr::bind_rows(frames)
+}
+
+# Adds the cfbfastR columns add_4th_probs() and the `go` flag read to ESPN
+# play-by-play, from the play's start state:
+#   * `home` takes the name format of `pos_team` (ESPN's display name), so
+#     `pos_team == home` holds exactly when ESPN's `start.is_home` does;
+#   * ESPN's `homeTeamSpread` is positive when the home team is favored, the
+#     opposite of the CFBD home line cfb4th takes;
+#   * a game without an ESPN line has sportsdataverse-py's placeholders (a
+#     2.5-point home favorite, a 55.5 total) with `gameSpreadAvailable` FALSE,
+#     and gets NA instead, so it is not scored (CFBD's lines start in 2013, and
+#     no 2004 game has an ESPN line);
+#   * a game with a spread but no ESPN total also carries the 55.5 placeholder,
+#     and `overUnderAvailable`, which would say so, is not filled in (NA), so
+#     that game is scored on 55.5, as sportsdataverse-py scores it; a FALSE
+#     flag gets NA;
+#   * sportsdataverse-py's own decision columns, which add_4th_probs() does not
+#     recompute, are dropped: they were scored on the placeholder line where
+#     there is no ESPN line.
+espn_to_cfbfastr <- function(pbp) {
+  if (NROW(pbp) == 0) return(pbp)
+  # a season built without a flag reads as unknown: no spread flag, no score
+  for (flag in c("gameSpreadAvailable", "overUnderAvailable")) {
+    if (!flag %in% names(pbp)) pbp[[flag]] <- NA
+  }
+  pbp %>%
+    dplyr::select(-dplyr::any_of(sdvpy_decision_cols)) %>%
+    dplyr::mutate(
+      home = ifelse(.data$start.is_home, .data$pos_team, .data$def_pos_team),
+      spread = ifelse(.data$gameSpreadAvailable %in% TRUE, -.data$homeTeamSpread, NA_real_),
+      over_under = ifelse(
+        .data$gameSpreadAvailable %in% TRUE & !.data$overUnderAvailable %in% FALSE,
+        .data$overUnder, NA_real_
+      ),
+      TimeSecsRem = .data$start.TimeSecsRem,
+      adj_TimeSecsRem = .data$start.adj_TimeSecsRem,
+      yards_to_goal = .data$start.yardsToEndzone,
+      pos_team_receives_2H_kickoff = as.numeric(.data$start.pos_team_receives_2H_kickoff),
+      pos_team_timeouts_rem_before = .data$start.posTeamTimeouts,
+      def_pos_team_timeouts_rem_before = .data$start.defPosTeamTimeouts,
+      play_type = .data$type.text
+    )
+}
+
+# sportsdataverse-py's fourth-down decision columns that are not prob_cols
+sdvpy_decision_cols <- c(
+  "go_wp_diff", "fg_wp_diff", "punt_wp_diff", "fourth_down_recommendation",
+  "fourth_down_fg_make_prob"
+)
+
 # columns add_4th_probs() adds
 prob_cols <- c(
   "go_boost", "first_down_prob", "wp_fail", "wp_succeed", "go_wp",
@@ -274,6 +382,12 @@ provider_rank <- c(
 # lines, and the pbp's own line is used. A response without `provider` is
 # ranked on spread alone, with `provider` NA.
 season_betting_lines <- function(season) {
+  if (season < first_cfbd_line_season) {
+    return(tibble::tibble(
+      game_id = integer(), provider = character(),
+      spread = numeric(), over_under = numeric()
+    ))
+  }
   bets <- suppressMessages(dplyr::bind_rows(
     cfbfastR::cfbd_betting_lines(year = season),
     cfbfastR::cfbd_betting_lines(year = season, season_type = "postseason")

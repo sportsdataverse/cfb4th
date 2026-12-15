@@ -22,14 +22,14 @@ slice_plays <- function() {
 }
 
 test_that("the fixture's spread converts to sdv-py's possession-team spread", {
-  # reaches into a cfbfastR internal, so it stays off CRAN
-  skip_on_cran()
   plays <- slice_plays()
   expect_equal(nrow(plays), 302)
   expect_true(all(plays$down == 4))
-  # cfbfastR's possession-team spread is positive when the offense is favored
+  # the possession team's spread, positive when the offense is favored, is the
+  # negated CFBD home line for the home team and the line itself for the away
+  # team; cfbfastR's own conversion is pinned through first_down_prob below
   expect_equal(
-    cfbfastR:::.wp_pos_team_spread(plays),
+    ifelse(plays$pos_team == plays$home, -plays$spread, plays$spread),
     plays$sdvpy_pos_team_spread
   )
 })

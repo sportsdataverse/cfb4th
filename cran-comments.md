@@ -10,8 +10,9 @@ accepted on CRAN on CFBFASTR_ACCEPTED_DATE.
 
 ## Test environments
 
-All on commit 4872bab4 (2026-12-11), which differs from the submitted
-commit only in this file. 'cfbfastR' 3.1.0 was installed from its GitHub
+All on commit 4872bab4 (2026-12-11). **Stale: `load_4th_pbp()` and
+`add_4th_probs()` changed after it (2004-2013 seasons, 2026-12-14); re-run
+these checks on the submitted commit before submitting.** 'cfbfastR' 3.1.0 was installed from its GitHub
 main branch at 95345bb9, the commit submitted to CRAN.
 
 * Local Windows 10 x64 (build 19045), R 4.6.0 (ucrt),
