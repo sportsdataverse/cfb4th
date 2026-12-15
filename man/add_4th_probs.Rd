@@ -64,9 +64,9 @@ only the 4th downs in regulation with more than 30 seconds left, a
 from \code{\link[=get_4th_plays]{get_4th_plays()}}), every row is scored as a 4th down.
 }
 
-Every column of \code{df} comes back unchanged, \code{index} included; only a column
-named \code{.cfb4th_row}, the key the scores are joined back on, would be
-replaced.
+Every column of \code{df} comes back unchanged, \code{index} included, except a
+column named \code{.cfb4th_row}: that is the key the scores are joined back on,
+and it is dropped.
 
 A play is left \code{NA} where 'cfbfastR' does not score it: with 30 seconds or
 fewer left in the game (\code{adj_TimeSecsRem}), at \code{yards_to_goal} 0 or 100, or

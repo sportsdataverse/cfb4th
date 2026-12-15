@@ -39,9 +39,9 @@
 #'   `spread`, a `pos_team` and `yards_to_goal` > 0 are scored. With one (as
 #'   from [get_4th_plays()]), every row is scored as a 4th down.
 #'
-#' Every column of `df` comes back unchanged, `index` included; only a column
-#' named `.cfb4th_row`, the key the scores are joined back on, would be
-#' replaced.
+#' Every column of `df` comes back unchanged, `index` included, except a
+#' column named `.cfb4th_row`: that is the key the scores are joined back on,
+#' and it is dropped.
 #'
 #' A play is left `NA` where 'cfbfastR' does not score it: with 30 seconds or
 #' fewer left in the game (`adj_TimeSecsRem`), at `yards_to_goal` 0 or 100, or
@@ -177,7 +177,8 @@ require_cols <- function(df, cols) {
 #'
 #' @description Load calculated 4th down probabilities from `cfbfastR` data.
 #'
-#' @param seasons Seasons to load, 2004 and later. Seasons from 2014 on are
+#' @param seasons Seasons to load, 2004 through the current year (a repeated
+#'   season is loaded once). Seasons from 2014 on are
 #'   [cfbfastR::load_cfb_pbp()] play-by-play. Earlier seasons are
 #'   [cfbfastR::load_espn_cfb_pbp()] play-by-play, which keeps its own columns
 #'   and gets the ones `add_4th_probs()` scores from (`home`, `spread`,
@@ -207,15 +208,16 @@ require_cols <- function(df, cols) {
 load_4th_pbp <- function(seasons) {
 
   if (!is.numeric(seasons) || length(seasons) == 0 || anyNA(seasons) ||
-      any(seasons != round(seasons)) || min(seasons) < first_espn_season) {
+      any(!is.finite(seasons)) || any(seasons != round(seasons)) ||
+      min(seasons) < first_espn_season || max(seasons) > default_season()) {
     cli::cli_abort(c(
-      "{.arg seasons} must be whole-number seasons, {first_espn_season} or later.",
+      "{.arg seasons} must be whole-number seasons from {first_espn_season} to {default_season()}.",
       "i" = "The shared fourth-down models and the published play-by-play start in {first_espn_season}."
     ))
   }
 
   # this is less likely to result in crashes due to memory
-  purrr::map(seasons, ~{
+  purrr::map(unique(seasons), ~{
     season <- .x
     message(glue::glue("Loading season {season}"))
     bets <- season_betting_lines(season)
@@ -329,6 +331,10 @@ bind_seasons <- function(frames) {
 #     there is no ESPN line.
 espn_to_cfbfastr <- function(pbp) {
   if (NROW(pbp) == 0) return(pbp)
+  # a season built without a flag reads as unknown: no spread flag, no score
+  for (flag in c("gameSpreadAvailable", "overUnderAvailable")) {
+    if (!flag %in% names(pbp)) pbp[[flag]] <- NA
+  }
   pbp %>%
     dplyr::select(-dplyr::any_of(sdvpy_decision_cols)) %>%
     dplyr::mutate(

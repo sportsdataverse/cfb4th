@@ -7,7 +7,8 @@
 load_4th_pbp(seasons)
 }
 \arguments{
-\item{seasons}{Seasons to load, 2004 and later. Seasons from 2014 on are
+\item{seasons}{Seasons to load, 2004 through the current year (a repeated
+season is loaded once). Seasons from 2014 on are
 \code{\link[cfbfastR:load_cfb_pbp]{cfbfastR::load_cfb_pbp()}} play-by-play. Earlier seasons are
 \code{\link[cfbfastR:load_espn_cfb_pbp]{cfbfastR::load_espn_cfb_pbp()}} play-by-play, which keeps its own columns
 and gets the ones \code{add_4th_probs()} scores from (\code{home}, \code{spread},

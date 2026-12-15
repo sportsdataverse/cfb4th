@@ -30,8 +30,14 @@
   columns in that play-by-play (`fourth_down_recommendation`, `go_wp_diff`,
   ...) are dropped. Team names are ESPN display names ("Ohio State Buckeyes")
   before 2014 and CFBD school names from 2014 on, so a call spanning both
-  needs a name crosswalk before grouping by team. A season before 2004 is an
-  error.
+  needs a name crosswalk before grouping by team, and `penalty_text`, logical
+  in CFBD play-by-play, becomes `"TRUE"`/`"FALSE"` text next to ESPN's penalty
+  text. A game with an ESPN spread but no total is scored on
+  sportsdataverse-py's 55.5 placeholder total, as sportsdataverse-py scores it
+  (66 of the 608 2010 games with a spread, 28 of 848 in 2013). 2013 games use
+  CFBD's line where there is one, as 2014 on do, so their numbers can differ
+  from sportsdataverse-py's, which use ESPN's. A season before 2004 or after the
+  current year is an error; a repeated season is loaded once.
 * `add_4th_probs()` keeps a column named `index` (the play index
   `get_4th_plays()` returns); it used to overwrite and drop it.
 * `add_4th_probs()` reads a `season` column: the fourth-down and field-goal

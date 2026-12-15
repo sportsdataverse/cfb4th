@@ -58,7 +58,7 @@ caches under `tools::R_user_dir("cfbfastR", "cache")`. `cfb4th_clear_cache()`
 ## Other gotchas
 
 - **Betting lines are model inputs, not passthroughs.** `load_4th_pbp()` pulls
-  `cfbd_betting_lines()`, factor-ranks providers, and slices one spread/OU per
+  `cfbd_betting_lines()` (2013 on; ESPN's line before), factor-ranks providers, and slices one spread/OU per
   `game_id`. Both feed the WP model.
 - **`cfbfastR (>= 3.1.0)` is a hard dependency** and the pbp schema (down,
   yards_to_goal, timeouts, `pos_team`, the 2H-kickoff flag) must match what

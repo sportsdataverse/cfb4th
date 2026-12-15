@@ -348,6 +348,10 @@ test_that("add_4th_probs() keeps the caller's index column", {
   testthat::expect_equal(out$index, c(57, 12, 90))
   testthat::expect_false(".cfb4th_row" %in% names(out))
   testthat::expect_equal(out$go_wp, rep(0.2024, 3))
+  # a caller's own .cfb4th_row is the join key, so it is dropped
+  plays$.cfb4th_row <- 1
+  testthat::expect_false(".cfb4th_row" %in% names(suppressMessages(cfb4th::add_4th_probs(plays))))
+  plays$.cfb4th_row <- NULL
 
   # cfbfastR pbp: only the scorable rows are scored, and the rest keep their index
   plays$type <- NULL
@@ -415,6 +419,12 @@ test_that("ESPN play-by-play gets the columns cfb4th scores from", {
   testthat::expect_equal(out$spread, c(-28, -28))
   testthat::expect_true(all(is.na(out$over_under)))
 
+  # a season built without the flags: no spread flag means no line
+  no_flags <- dplyr::select(espn_plays(), -"gameSpreadAvailable", -"overUnderAvailable")
+  out <- cfb4th:::espn_to_cfbfastr(no_flags)
+  testthat::expect_true(all(is.na(out$spread)))
+  testthat::expect_true(all(is.na(out$over_under)))
+
   testthat::expect_equal(nrow(cfb4th:::espn_to_cfbfastr(data.frame())), 0)
 })
 
@@ -441,8 +451,11 @@ test_that("load_4th_pbp() loads seasons before 2014 from cfbfastR's ESPN play-by
   )
   testthat::local_mocked_bindings(add_4th_probs = function(df, ...) df, .package = "cfb4th")
 
-  # CFBD has no lines before 2013, so it is not asked (and nothing warns)
-  testthat::expect_no_warning(out <- suppressMessages(cfb4th::load_4th_pbp(c(2004, 2012, 2013, 2014))))
+  # CFBD has no lines before 2013, so it is not asked (and nothing warns);
+  # integer seasons pass, and a repeated season loads once
+  testthat::expect_no_warning(
+    out <- suppressMessages(cfb4th::load_4th_pbp(c(2004L, 2012L, 2013L, 2014L, 2014L)))
+  )
   testthat::expect_equal(
     loaded,
     c("espn 2004", "espn 2012", "lines 2013", "lines 2013", "espn 2013",
@@ -456,9 +469,8 @@ test_that("load_4th_pbp() loads seasons before 2014 from cfbfastR's ESPN play-by
   testthat::expect_equal(out$penalty_text, c(rep(c(NA, "Holding"), 3), "TRUE"))
 })
 
-test_that("load_4th_pbp() refuses seasons before 2004", {
-  testthat::expect_error(cfb4th::load_4th_pbp(2003), "2004 or later")
-  testthat::expect_error(cfb4th::load_4th_pbp(c(2010, NA)), "2004 or later")
-  testthat::expect_error(cfb4th::load_4th_pbp("2010"), "2004 or later")
-  testthat::expect_error(cfb4th::load_4th_pbp(2010.5), "whole-number")
+test_that("load_4th_pbp() refuses seasons outside 2004 to this year", {
+  for (bad in list(2003, c(2010, NA), "2010", 2010.5, Inf, cfb4th:::default_season() + 1)) {
+    testthat::expect_error(cfb4th::load_4th_pbp(bad), "whole-number seasons from 2004")
+  }
 })

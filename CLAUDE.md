@@ -106,8 +106,10 @@ reads the disk copy until it is a day old.
   use ESPN's line, and a game without one (all of 2004) is not scored: ESPN's
   no-line placeholder spread (2.5) is never taken as a line. A game with a
   spread but no total is scored on sdv-py's placeholder total (55.5), as sdv-py
-  scores it, because `overUnderAvailable` is published NA. CFBD is not called
-  before 2013.
+  scores it, because `overUnderAvailable` is published NA (66 of 608 2010 games
+  with a spread, 28 of 848 in 2013). CFBD is not called before 2013. A season
+  file without the availability flags reads them as NA (no spread flag: not
+  scored).
 - **`add_4th_probs()` joins scores back on a private `.cfb4th_row` key**, so a
   caller's own `index` column (from `get_4th_plays()`) survives.
 - **Betting lines drive WP inputs**: `load_4th_pbp()` pulls `cfbd_betting_lines()`,
