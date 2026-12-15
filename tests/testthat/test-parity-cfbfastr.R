@@ -26,8 +26,8 @@ test_that("the fixture's spread converts to sdv-py's possession-team spread", {
   expect_equal(nrow(plays), 302)
   expect_true(all(plays$down == 4))
   # the possession team's spread, positive when the offense is favored, is the
-  # home line for the home team and its negation for the away team; cfbfastR's
-  # own conversion is pinned through first_down_prob below
+  # negated CFBD home line for the home team and the line itself for the away
+  # team; cfbfastR's own conversion is pinned through first_down_prob below
   expect_equal(
     ifelse(plays$pos_team == plays$home, -plays$spread, plays$spread),
     plays$sdvpy_pos_team_spread

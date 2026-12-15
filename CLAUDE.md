@@ -103,8 +103,11 @@ reads the disk copy until it is a day old.
 - **`load_4th_pbp(seasons)` rejects seasons < 2004** (the shared models and the
   published pbp start there). 2004-2013 come from `cfbfastR::load_espn_cfb_pbp()`,
   renamed by `espn_to_cfbfastr()`; CFBD has no lines before 2013, so those games
-  use ESPN's line, and a game without one (all of 2004) is not scored. ESPN's
-  no-line placeholders (2.5 / 55.5) are never taken as a line.
+  use ESPN's line, and a game without one (all of 2004) is not scored: ESPN's
+  no-line placeholder spread (2.5) is never taken as a line. A game with a
+  spread but no total is scored on sdv-py's placeholder total (55.5), as sdv-py
+  scores it, because `overUnderAvailable` is published NA. CFBD is not called
+  before 2013.
 - **`add_4th_probs()` joins scores back on a private `.cfb4th_row` key**, so a
   caller's own `index` column (from `get_4th_plays()`) survives.
 - **Betting lines drive WP inputs**: `load_4th_pbp()` pulls `cfbd_betting_lines()`,

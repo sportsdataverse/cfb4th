@@ -375,7 +375,9 @@ espn_plays <- function() {
     start.yardsToEndzone = c(75L, 33L), pos_score_diff_start = c(-7L, 14L),
     start.pos_team_receives_2H_kickoff = c(TRUE, FALSE),
     start.posTeamTimeouts = c(3L, 2L), start.defPosTeamTimeouts = c(3L, 1L),
-    rush = c(FALSE, TRUE), pass = FALSE, type.text = c("Punt", "Rush")
+    rush = c(FALSE, TRUE), pass = FALSE, type.text = c("Punt", "Rush"),
+    # sportsdataverse-py's own decision columns
+    go_wp = 0.5, fourth_down_recommendation = "go", go_wp_diff = 0.01
   )
 }
 
@@ -395,6 +397,8 @@ test_that("ESPN play-by-play gets the columns cfb4th scores from", {
   testthat::expect_equal(out$def_pos_team_timeouts_rem_before, c(3, 1))
   testthat::expect_equal(out$play_type, c("Punt", "Rush"))
   testthat::expect_true(all(cfb4th:::scoring_cols %in% names(out)))
+  # sdv-py's decision columns that add_4th_probs() does not recompute are dropped
+  testthat::expect_false(any(c("fourth_down_recommendation", "go_wp_diff") %in% names(out)))
 
   # no ESPN line: the 2.5 / 55.5 placeholders are not taken as one
   no_line <- espn_plays()
@@ -429,18 +433,27 @@ test_that("load_4th_pbp() loads seasons before 2014 from cfbfastR's ESPN play-by
       loaded <<- c(loaded, paste("espn", seasons))
       dplyr::mutate(espn_plays(), penalty_text = c(NA, "Holding"))
     },
-    cfbd_betting_lines = function(...) tibble::tibble(),
+    cfbd_betting_lines = function(year, ...) {
+      loaded <<- c(loaded, paste("lines", year))
+      tibble::tibble(game_id = 3L, provider = "consensus", spread = "-1", over_under = "40")
+    },
     .package = "cfbfastR"
   )
   testthat::local_mocked_bindings(add_4th_probs = function(df, ...) df, .package = "cfb4th")
 
-  out <- suppressWarnings(suppressMessages(cfb4th::load_4th_pbp(c(2004, 2013, 2014))))
-  testthat::expect_equal(loaded, c("espn 2004", "espn 2013", "cfbd 2014"))
-  testthat::expect_equal(nrow(out), 5)
-  # with no CFBD lines, ESPN's line (CFBD convention) is the one used
-  testthat::expect_equal(out$spread, c(-28, -28, -28, -28, -3))
-  testthat::expect_equal(out$go, c(0, 100, 0, 100, 100))
-  testthat::expect_equal(out$penalty_text, c(NA, "Holding", NA, "Holding", "TRUE"))
+  # CFBD has no lines before 2013, so it is not asked (and nothing warns)
+  testthat::expect_no_warning(out <- suppressMessages(cfb4th::load_4th_pbp(c(2004, 2012, 2013, 2014))))
+  testthat::expect_equal(
+    loaded,
+    c("espn 2004", "espn 2012", "lines 2013", "lines 2013", "espn 2013",
+      "lines 2014", "lines 2014", "cfbd 2014")
+  )
+  testthat::expect_equal(nrow(out), 7)
+  # with no CFBD line for the game, ESPN's line (CFBD convention) is the one used
+  testthat::expect_equal(out$spread, c(rep(-28, 6), -3))
+  testthat::expect_true(all(is.na(out$provider)))
+  testthat::expect_equal(out$go, c(rep(c(0, 100), 3), 100))
+  testthat::expect_equal(out$penalty_text, c(rep(c(NA, "Holding"), 3), "TRUE"))
 })
 
 test_that("load_4th_pbp() refuses seasons before 2004", {

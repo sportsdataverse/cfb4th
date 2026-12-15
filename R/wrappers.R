@@ -179,7 +179,12 @@ require_cols <- function(df, cols) {
 #'   and gets the ones `add_4th_probs()` scores from (`home`, `spread`,
 #'   `over_under`, `TimeSecsRem`, `adj_TimeSecsRem`, `yards_to_goal`,
 #'   `pos_team_receives_2H_kickoff`, the two timeout counts and `play_type`)
-#'   from its `start.*` situation, ESPN line and `type.text` columns.
+#'   from its `start.*` situation, ESPN line and `type.text` columns. CFBD has
+#'   no betting lines before 2013, so those seasons are scored on ESPN's line
+#'   (`provider` is `NA`), and a game without one is not scored. A call that
+#'   spans 2013 and 2014 binds the two schemas: team names are ESPN display
+#'   names ("Ohio State Buckeyes") before 2014 and CFBD school names after, and
+#'   a column that is character in one schema and not the other is character.
 #' @return `cfbfastR` data on 4th downs with the `add_4th_probs()` columns added and also the following:
 #' \describe{
 #' \item{go}{100 if a team went for it on 4th down, 0 otherwise. It's 100 and 0 as a convenience for obtaining percent of times going for it.}
@@ -270,9 +275,10 @@ load_4th_pbp <- function(seasons) {
 
 # cfbfastR's CFBD play-by-play (load_cfb_pbp()) starts in 2014; its ESPN
 # play-by-play (load_espn_cfb_pbp()), scored with the same shared models,
-# reaches back to 2004
+# reaches back to 2004. CFBD's betting lines start in 2013.
 first_cfbd_season <- 2014
 first_espn_season <- 2004
+first_cfbd_line_season <- 2013
 
 load_season_pbp <- function(season) {
   if (season >= first_cfbd_season) {
@@ -306,14 +312,21 @@ bind_seasons <- function(frames) {
 #     `pos_team == home` holds exactly when ESPN's `start.is_home` does;
 #   * ESPN's `homeTeamSpread` is positive when the home team is favored, the
 #     opposite of the CFBD home line cfb4th takes;
-#   * a game without an ESPN line has placeholders (a 2.5-point home favorite,
-#     a 55.5 total) with `gameSpreadAvailable` FALSE, and gets NA instead, so
-#     it is not scored (CFBD's lines start in 2013, and no 2004 game has an
-#     ESPN line). `overUnderAvailable` is not filled in (NA), so a game with a
-#     spread keeps ESPN's total unless that flag is FALSE.
+#   * a game without an ESPN line has sportsdataverse-py's placeholders (a
+#     2.5-point home favorite, a 55.5 total) with `gameSpreadAvailable` FALSE,
+#     and gets NA instead, so it is not scored (CFBD's lines start in 2013, and
+#     no 2004 game has an ESPN line);
+#   * a game with a spread but no ESPN total also carries the 55.5 placeholder,
+#     and `overUnderAvailable`, which would say so, is not filled in (NA), so
+#     that game is scored on 55.5, as sportsdataverse-py scores it; a FALSE
+#     flag gets NA;
+#   * sportsdataverse-py's own decision columns, which add_4th_probs() does not
+#     recompute, are dropped: they were scored on the placeholder line where
+#     there is no ESPN line.
 espn_to_cfbfastr <- function(pbp) {
   if (NROW(pbp) == 0) return(pbp)
   pbp %>%
+    dplyr::select(-dplyr::any_of(sdvpy_decision_cols)) %>%
     dplyr::mutate(
       home = ifelse(.data$start.is_home, .data$pos_team, .data$def_pos_team),
       spread = ifelse(.data$gameSpreadAvailable %in% TRUE, -.data$homeTeamSpread, NA_real_),
@@ -330,6 +343,12 @@ espn_to_cfbfastr <- function(pbp) {
       play_type = .data$type.text
     )
 }
+
+# sportsdataverse-py's fourth-down decision columns that are not prob_cols
+sdvpy_decision_cols <- c(
+  "go_wp_diff", "fg_wp_diff", "punt_wp_diff", "fourth_down_recommendation",
+  "fourth_down_fg_make_prob"
+)
 
 # columns add_4th_probs() adds
 prob_cols <- c(
@@ -353,6 +372,12 @@ provider_rank <- c(
 # lines, and the pbp's own line is used. A response without `provider` is
 # ranked on spread alone, with `provider` NA.
 season_betting_lines <- function(season) {
+  if (season < first_cfbd_line_season) {
+    return(tibble::tibble(
+      game_id = integer(), provider = character(),
+      spread = numeric(), over_under = numeric()
+    ))
+  }
   bets <- suppressMessages(dplyr::bind_rows(
     cfbfastR::cfbd_betting_lines(year = season),
     cfbfastR::cfbd_betting_lines(year = season, season_type = "postseason")

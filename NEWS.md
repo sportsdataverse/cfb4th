@@ -24,9 +24,11 @@
   `cfbfastR::load_cfb_pbp()` play-by-play; 2004-2013 are
   `cfbfastR::load_espn_cfb_pbp()` play-by-play, which keeps its own columns
   and gains the ones `add_4th_probs()` scores from. CFBD has no betting lines
-  before 2013, so those seasons use ESPN's line, and a game without one (every
-  2004 game) is left unscored rather than given ESPN's 2.5-point placeholder.
-  A season before 2004 is an error.
+  before 2013, so those seasons use ESPN's line (and are not looked up on
+  CFBD), and a game without one (every 2004 game) is left unscored rather than
+  given the 2.5-point placeholder spread. sportsdataverse-py's own decision
+  columns in that play-by-play (`fourth_down_recommendation`, `go_wp_diff`,
+  ...) are dropped. A season before 2004 is an error.
 * `add_4th_probs()` keeps a column named `index` (the play index
   `get_4th_plays()` returns); it used to overwrite and drop it.
 * `add_4th_probs()` reads a `season` column: the fourth-down and field-goal
