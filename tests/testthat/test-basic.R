@@ -460,4 +460,5 @@ test_that("load_4th_pbp() refuses seasons before 2004", {
   testthat::expect_error(cfb4th::load_4th_pbp(2003), "2004 or later")
   testthat::expect_error(cfb4th::load_4th_pbp(c(2010, NA)), "2004 or later")
   testthat::expect_error(cfb4th::load_4th_pbp("2010"), "2004 or later")
+  testthat::expect_error(cfb4th::load_4th_pbp(2010.5), "whole-number")
 })

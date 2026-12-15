@@ -39,6 +39,10 @@
 #'   `spread`, a `pos_team` and `yards_to_goal` > 0 are scored. With one (as
 #'   from [get_4th_plays()]), every row is scored as a 4th down.
 #'
+#' Every column of `df` comes back unchanged, `index` included; only a column
+#' named `.cfb4th_row`, the key the scores are joined back on, would be
+#' replaced.
+#'
 #' A play is left `NA` where 'cfbfastR' does not score it: with 30 seconds or
 #' fewer left in the game (`adj_TimeSecsRem`), at `yards_to_goal` 0 or 100, or
 #' without a pre-game line. `punt_wp` is `NA` inside the opponent's 31, where
@@ -203,9 +207,9 @@ require_cols <- function(df, cols) {
 load_4th_pbp <- function(seasons) {
 
   if (!is.numeric(seasons) || length(seasons) == 0 || anyNA(seasons) ||
-      min(seasons) < first_espn_season) {
+      any(seasons != round(seasons)) || min(seasons) < first_espn_season) {
     cli::cli_abort(c(
-      "{.arg seasons} must be {first_espn_season} or later.",
+      "{.arg seasons} must be whole-number seasons, {first_espn_season} or later.",
       "i" = "The shared fourth-down models and the published play-by-play start in {first_espn_season}."
     ))
   }
@@ -289,8 +293,8 @@ load_season_pbp <- function(season) {
 
 # Binds the seasons' frames. The CFBD and ESPN play-by-play share some column
 # names with different types; numeric, integer and logical combine, but a
-# column that is character in one season and not in another (`penalty_text`,
-# `wallclock`) is bound as character.
+# column that is character in one season and not in another (`penalty_text`)
+# is bound as character.
 bind_seasons <- function(frames) {
   cols <- unique(unlist(lapply(frames, names)))
   for (col in cols) {

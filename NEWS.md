@@ -28,7 +28,10 @@
   CFBD), and a game without one (every 2004 game) is left unscored rather than
   given the 2.5-point placeholder spread. sportsdataverse-py's own decision
   columns in that play-by-play (`fourth_down_recommendation`, `go_wp_diff`,
-  ...) are dropped. A season before 2004 is an error.
+  ...) are dropped. Team names are ESPN display names ("Ohio State Buckeyes")
+  before 2014 and CFBD school names from 2014 on, so a call spanning both
+  needs a name crosswalk before grouping by team. A season before 2004 is an
+  error.
 * `add_4th_probs()` keeps a column named `index` (the play index
   `get_4th_plays()` returns); it used to overwrite and drop it.
 * `add_4th_probs()` reads a `season` column: the fourth-down and field-goal
