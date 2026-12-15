@@ -19,6 +19,16 @@
   a day old. The legacy expected-points (`nnet`) and field-goal (`mgcv`) models
   and the punt table no longer ship in the package, which drops the `mgcv` and
   `nnet` dependencies and adds `arrow` (to read the punt distribution).
+* `load_4th_pbp()` loads seasons from 2004 on (it refused anything before
+  2014): the shared models cover 2004 on. Seasons from 2014 on are still
+  `cfbfastR::load_cfb_pbp()` play-by-play; 2004-2013 are
+  `cfbfastR::load_espn_cfb_pbp()` play-by-play, which keeps its own columns
+  and gains the ones `add_4th_probs()` scores from. CFBD has no betting lines
+  before 2013, so those seasons use ESPN's line, and a game without one (every
+  2004 game) is left unscored rather than given ESPN's 2.5-point placeholder.
+  A season before 2004 is an error.
+* `add_4th_probs()` keeps a column named `index` (the play index
+  `get_4th_plays()` returns); it used to overwrite and drop it.
 * `add_4th_probs()` reads a `season` column: the fourth-down and field-goal
   models take the season's rule era. A play without one is scored as a
   current-season game, with a warning. `get_4th_plays()` now returns `season`.

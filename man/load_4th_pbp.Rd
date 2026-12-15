@@ -7,7 +7,13 @@
 load_4th_pbp(seasons)
 }
 \arguments{
-\item{seasons}{Seasons to load. Must be 2014 and later.}
+\item{seasons}{Seasons to load, 2004 and later. Seasons from 2014 on are
+\code{\link[cfbfastR:load_cfb_pbp]{cfbfastR::load_cfb_pbp()}} play-by-play. Earlier seasons are
+\code{\link[cfbfastR:load_espn_cfb_pbp]{cfbfastR::load_espn_cfb_pbp()}} play-by-play, which keeps its own columns
+and gets the ones \code{add_4th_probs()} scores from (\code{home}, \code{spread},
+\code{over_under}, \code{TimeSecsRem}, \code{adj_TimeSecsRem}, \code{yards_to_goal},
+\code{pos_team_receives_2H_kickoff}, the two timeout counts and \code{play_type})
+from its \verb{start.*} situation, ESPN line and \code{type.text} columns.}
 }
 \value{
 \code{cfbfastR} data on 4th downs with the \code{add_4th_probs()} columns added and also the following:

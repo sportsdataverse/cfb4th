@@ -32,7 +32,7 @@ Public surface is **5 exported functions** (`NAMESPACE`), all driven by `add_4th
 |---|---|---|
 | `add_4th_probs(df)` | `R/wrappers.R` | **Main entry.** Adds go/FG/punt win-prob columns to a 4th-down frame (raw `cfbfastR` pbp or a hand-built one-play tibble). |
 | `get_4th_plays(df)` | `R/get_game_data.R` | Pulls/builds the per-play game-state frame consumable by `add_4th_probs()`. |
-| `load_4th_pbp(seasons)` | `R/wrappers.R` | Season loader: `cfbfastR::load_cfb_pbp()` + `cfbd_betting_lines()` spread/OU join → `add_4th_probs()`. **Seasons must be >= 2014** (errors otherwise). |
+| `load_4th_pbp(seasons)` | `R/wrappers.R` | Season loader: `cfbfastR::load_cfb_pbp()` (2014+) or `cfbfastR::load_espn_cfb_pbp()` mapped by `espn_to_cfbfastr()` (2004-2013) + `cfbd_betting_lines()` spread/OU join → `add_4th_probs()`. **Seasons must be >= 2004** (errors otherwise). |
 | `make_table_data(df)` | `R/table_functions.R` | Formats one `add_4th_probs()` play into `gt`-ready table data. |
 | `cfb4th_clear_cache(type)` | `R/cache.R` | Clears cfbfastR's model cache and the folder cfb4th 0.2.0 cached its models in. |
 
@@ -100,7 +100,13 @@ reads the disk copy until it is a day old.
 - **cfbfastR >= 3.1.0 is not on CRAN yet** (CRAN has 3.0.0). CI installs it from
   GitHub through `Config/Needs/check` / `Config/Needs/coverage`; a CRAN
   submission of cfb4th has to wait for cfbfastR 3.1.0 on CRAN.
-- **`load_4th_pbp(seasons)` rejects seasons < 2014** with an explicit `stop()`.
+- **`load_4th_pbp(seasons)` rejects seasons < 2004** (the shared models and the
+  published pbp start there). 2004-2013 come from `cfbfastR::load_espn_cfb_pbp()`,
+  renamed by `espn_to_cfbfastr()`; CFBD has no lines before 2013, so those games
+  use ESPN's line, and a game without one (all of 2004) is not scored. ESPN's
+  no-line placeholders (2.5 / 55.5) are never taken as a line.
+- **`add_4th_probs()` joins scores back on a private `.cfb4th_row` key**, so a
+  caller's own `index` column (from `get_4th_plays()`) survives.
 - **Betting lines drive WP inputs**: `load_4th_pbp()` pulls `cfbd_betting_lines()`,
   factor-ranks providers (`consensus`, `teamrankings`, …), and slices one
   spread/OU per `game_id` — spread/OU are model inputs, not passthroughs.

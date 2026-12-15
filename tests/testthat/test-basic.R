@@ -335,3 +335,116 @@ test_that("espn_line() ranks by provider and tolerates missing lines", {
   testthat::expect_true(is.na(cfb4th:::espn_line(NULL)$spread))
   testthat::expect_equal(cfb4th:::espn_line(pc["spread"])$spread, -3)
 })
+
+test_that("add_4th_probs() keeps the caller's index column", {
+  calls <- new.env()
+  testthat::local_mocked_bindings(cfbfastr_fourth_down = fake_surface(calls), .package = "cfb4th")
+
+  # get_4th_plays() returns `index`, the play's place in its game
+  plays <- dplyr::bind_rows(play, play, play)
+  plays$index <- c(57, 12, 90)
+  plays$type <- "Rush"
+  out <- suppressMessages(cfb4th::add_4th_probs(plays))
+  testthat::expect_equal(out$index, c(57, 12, 90))
+  testthat::expect_false(".cfb4th_row" %in% names(out))
+  testthat::expect_equal(out$go_wp, rep(0.2024, 3))
+
+  # cfbfastR pbp: only the scorable rows are scored, and the rest keep their index
+  plays$type <- NULL
+  plays$down[2] <- 3
+  out <- suppressMessages(cfb4th::add_4th_probs(plays))
+  testthat::expect_equal(out$index, c(57, 12, 90))
+  testthat::expect_equal(is.na(out$go_wp), c(FALSE, TRUE, FALSE))
+
+  # and when nothing can be scored
+  plays$down <- 3
+  testthat::expect_warning(out <- cfb4th::add_4th_probs(plays), "can be scored")
+  testthat::expect_equal(out$index, c(57, 12, 90))
+})
+
+# two plays of a pre-2014 game as cfbfastR::load_espn_cfb_pbp() returns them
+espn_plays <- function() {
+  tibble::tibble(
+    game_id = 1L, season = 2010L, period = c(1L, 3L), down = 4L, distance = c(5L, 2L),
+    pos_team = c("Marshall Thundering Herd", "Ohio State Buckeyes"),
+    def_pos_team = c("Ohio State Buckeyes", "Marshall Thundering Herd"),
+    start.is_home = c(FALSE, TRUE), homeTeamSpread = 28, gameSpreadAvailable = TRUE,
+    # the published flag for the total is NA throughout
+    overUnder = 46, overUnderAvailable = NA,
+    start.TimeSecsRem = c(1591, 600), start.adj_TimeSecsRem = c(3391, 1500),
+    start.yardsToEndzone = c(75L, 33L), pos_score_diff_start = c(-7L, 14L),
+    start.pos_team_receives_2H_kickoff = c(TRUE, FALSE),
+    start.posTeamTimeouts = c(3L, 2L), start.defPosTeamTimeouts = c(3L, 1L),
+    rush = c(FALSE, TRUE), pass = FALSE, type.text = c("Punt", "Rush")
+  )
+}
+
+test_that("ESPN play-by-play gets the columns cfb4th scores from", {
+  out <- cfb4th:::espn_to_cfbfastr(espn_plays())
+  # `home` takes pos_team's name format, so pos_team == home is ESPN's start.is_home
+  testthat::expect_equal(out$home, rep("Ohio State Buckeyes", 2))
+  testthat::expect_equal(out$pos_team == out$home, c(FALSE, TRUE))
+  # ESPN's home spread is positive when the home team is favored; CFBD's is negative
+  testthat::expect_equal(out$spread, c(-28, -28))
+  testthat::expect_equal(out$over_under, c(46, 46))
+  testthat::expect_equal(out$TimeSecsRem, c(1591, 600))
+  testthat::expect_equal(out$adj_TimeSecsRem, c(3391, 1500))
+  testthat::expect_equal(out$yards_to_goal, c(75, 33))
+  testthat::expect_equal(out$pos_team_receives_2H_kickoff, c(1, 0))
+  testthat::expect_equal(out$pos_team_timeouts_rem_before, c(3, 2))
+  testthat::expect_equal(out$def_pos_team_timeouts_rem_before, c(3, 1))
+  testthat::expect_equal(out$play_type, c("Punt", "Rush"))
+  testthat::expect_true(all(cfb4th:::scoring_cols %in% names(out)))
+
+  # no ESPN line: the 2.5 / 55.5 placeholders are not taken as one
+  no_line <- espn_plays()
+  no_line$gameSpreadAvailable <- c(FALSE, NA)
+  no_line$homeTeamSpread <- 2.5
+  no_line$overUnder <- 55.5
+  out <- cfb4th:::espn_to_cfbfastr(no_line)
+  testthat::expect_true(all(is.na(out$spread)))
+  testthat::expect_true(all(is.na(out$over_under)))
+
+  no_total <- espn_plays()
+  no_total$overUnderAvailable <- FALSE
+  out <- cfb4th:::espn_to_cfbfastr(no_total)
+  testthat::expect_equal(out$spread, c(-28, -28))
+  testthat::expect_true(all(is.na(out$over_under)))
+
+  testthat::expect_equal(nrow(cfb4th:::espn_to_cfbfastr(data.frame())), 0)
+})
+
+test_that("load_4th_pbp() loads seasons before 2014 from cfbfastR's ESPN play-by-play", {
+  loaded <- character()
+  testthat::local_mocked_bindings(
+    load_cfb_pbp = function(seasons, ...) {
+      loaded <<- c(loaded, paste("cfbd", seasons))
+      # the two releases type some shared columns differently
+      tibble::tibble(
+        game_id = 2L, spread = -3, over_under = 50, rush = 0, pass = 1,
+        play_type = "Pass Reception", penalty_text = TRUE
+      )
+    },
+    load_espn_cfb_pbp = function(seasons, ...) {
+      loaded <<- c(loaded, paste("espn", seasons))
+      dplyr::mutate(espn_plays(), penalty_text = c(NA, "Holding"))
+    },
+    cfbd_betting_lines = function(...) tibble::tibble(),
+    .package = "cfbfastR"
+  )
+  testthat::local_mocked_bindings(add_4th_probs = function(df, ...) df, .package = "cfb4th")
+
+  out <- suppressWarnings(suppressMessages(cfb4th::load_4th_pbp(c(2004, 2013, 2014))))
+  testthat::expect_equal(loaded, c("espn 2004", "espn 2013", "cfbd 2014"))
+  testthat::expect_equal(nrow(out), 5)
+  # with no CFBD lines, ESPN's line (CFBD convention) is the one used
+  testthat::expect_equal(out$spread, c(-28, -28, -28, -28, -3))
+  testthat::expect_equal(out$go, c(0, 100, 0, 100, 100))
+  testthat::expect_equal(out$penalty_text, c(NA, "Holding", NA, "Holding", "TRUE"))
+})
+
+test_that("load_4th_pbp() refuses seasons before 2004", {
+  testthat::expect_error(cfb4th::load_4th_pbp(2003), "2004 or later")
+  testthat::expect_error(cfb4th::load_4th_pbp(c(2010, NA)), "2004 or later")
+  testthat::expect_error(cfb4th::load_4th_pbp("2010"), "2004 or later")
+})
